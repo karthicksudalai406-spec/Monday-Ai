@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monday AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080b14;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.app {
+  width: 100%;
+  max-width: 450px;
+  min-height: 100vh;
+  padding: 25px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+h1 {
+  margin-top: 45px;
+  font-size: 34px;
+  color: #42c8ff;
+  letter-spacing: 3px;
+}
+
+.robot {
+  margin-top: 70px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #174c70, #091525);
+  border: 2px solid #42c8ff;
+  box-shadow: 0 0 35px #0879b5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 75px;
+}
+
+#status {
+  margin-top: 30px;
+  color: #42c8ff;
+  font-size: 16px;
+}
+
+#result {
+  margin-top: 20px;
+  min-height: 65px;
+  line-height: 1.6;
+  color: #ddd;
+}
+
+button {
+  border: none;
+  cursor: pointer;
+}
+
+.mic {
+  margin-top: 35px;
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: #078ed1;
+  color: white;
+  font-size: 35px;
+  box-shadow: 0 0 25px #078ed1;
+}
+
+.mic:active {
+  background: #005b91;
+}
+
+.note {
+  margin-top: auto;
+  padding-top: 40px;
+  color: #778899;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<h1>MONDAY AI</h1>
+
+<div class="robot">🤖</div>
+
+<p id="status">Hello! I am Monday AI</p>
+
+<div id="result">
+  என்னிடம் பேச மைக் பட்டனை அழுத்தவும்.
+</div>
+
+<button class="mic" onclick="startListening()">🎤</button>
+
+<p class="note">MONDAY AI • YOUR VOICE ASSISTANT</p>
+
+</div>
+
+<script>
+
+const statusText = document.getElementById("status");
+const result = document.getElementById("result");
+
+const SpeechRecognition =
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+
+function speak(message) {
+
+  window.speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(message);
+
+  speech.lang = "ta-IN";
+  speech.rate = 1;
+
+  window.speechSynthesis.speak(speech);
+}
+
+function startListening() {
+
+  if (!SpeechRecognition) {
+    result.innerText =
+    "இந்த Browser-ல் Voice Recognition ஆதரவு இல்லை.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "ta-IN";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  statusText.innerText = "கேட்டுக்கொண்டிருக்கிறேன்...";
+
+  recognition.onresult = function(event) {
+
+    const command =
+    event.results[0][0].transcript;
+
+    result.innerText = "நீ சொன்னது: " + command;
+
+    statusText.innerText = "Monday AI";
+
+    processCommand(command);
+  };
+
+  recognition.onerror = function() {
+    statusText.innerText = "மீண்டும் முயற்சி செய்";
+  };
+
+  recognition.onend = function() {
+    if (statusText.innerText === "கேட்டுக்கொண்டிருக்கிறேன்...") {
+      statusText.innerText = "Monday AI";
+    }
+  };
+
+  recognition.start();
+}
+
+function processCommand(command) {
+
+  const text = command.toLowerCase();
+
+  if (text.includes("வணக்கம்")) {
+    speak("வணக்கம்! நான் Monday AI.");
+  }
+
+  else if (text.includes("உன் பெயர்")) {
+    speak("என் பெயர் Monday AI.");
+  }
+
+  else if (text.includes("எப்படி இருக்க")) {
+    speak("நான் நன்றாக இருக்கிறேன். உங்களுக்கு எப்படி உதவ வேண்டும்?");
+  }
+
+  else if (text.includes("நன்றி")) {
+    speak("மிக்க நன்றி!");
+  }
+
+  else {
+    speak("நீங்கள் சொன்னதை நான் கேட்டேன். இன்னும் கற்றுக்கொண்டிருக்கிறேன்.");
+  }
+
+}
+
+</script>
+
+</body>
+  </html>
+  
