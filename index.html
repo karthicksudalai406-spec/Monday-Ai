@@ -1,0 +1,431 @@
+{
+  "name": "monday-ai",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/core": "^6.0.0",
+    "@capacitor-community/speech-recognition": "^6.0.0",
+    "@capacitor/text-to-speech": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.0.0"
+  }
+}karthicksudalai406-spec/Monday-Ai
+{
+  "appId": "com.monday.ai",
+  "appName": "Monday AI",
+  "webDir": "www"
+}
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install packages
+        run: npm install
+
+      - name: Add Android
+        run: npx cap add android
+
+      - name: Add mic permission
+        run: |
+          sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <application#' android/app/src/main/AndroidManifest.xml
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: monday-ai-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+            <!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONDAY AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050914;color:white;font-family:Arial,sans-serif;min-height:100vh;display:flex;justify-content:center}
+.app{width:100%;max-width:450px;min-height:100vh;padding:20px;display:flex;flex-direction:column;align-items:center}
+h1{margin:20px 0 0;color:#42c8ff;letter-spacing:4px;font-size:28px;text-shadow:0 0 15px #078ed1}
+.robot{margin-top:25px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#174c70,#091525);border:2px solid #42c8ff;box-shadow:0 0 25px #0879b5;display:flex;justify-content:center;align-items:center;font-size:60px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.active .robot{box-shadow:0 0 45px #00c8ff,0 0 90px #0879b5;animation:float .7s ease-in-out infinite}
+#status{margin:15px 0 5px;color:#42c8ff;font-size:15px}
+#chat{width:100%;flex:1;overflow-y:auto;margin-top:10px;padding:10px;background:#0a1224;border-radius:12px;min-height:220px;max-height:340px}
+.msg{margin:8px 0;padding:10px 14px;border-radius:14px;line-height:1.6;max-width:85%;text-align:left;white-space:pre-wrap}
+.user{background:#087fbd;margin-left:auto}
+.bot{background:#16243d}
+.row{display:flex;width:100%;gap:8px;margin-top:12px}
+input{flex:1;padding:12px;border-radius:20px;border:1px solid #42c8ff;background:#0a1224;color:white;font-size:15px}
+button{padding:12px 18px;border:0;border-radius:20px;background:#087fbd;color:white;font-size:15px}
+.stop{background:#b53030}
+.note{margin-top:12px;color:#778899;font-size:12px}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<h1>MONDAY AI</h1>
+<div class="robot">🤖</div>
+<p id="status">வணக்கம்! நான் Monday AI</p>
+<div id="chat"></div>
+<div class="row">
+<input id="box" placeholder="இங்கே தட்டச்சு செய்யுங்கள்...">
+<button onclick="sendTyped()">அனுப்பு</button>
+</div>
+<div class="row">
+<button onclick="startMonday()" style="flex:1">START MONDAY</button>
+<button class="stop" onclick="stopMonday()" style="flex:1">STOP</button>
+</div>
+<div class="row">
+<button onclick="changeKey()" style="flex:1;background:#33445f">API KEY மாற்று</button>
+</div>
+<p class="note">MONDAY AI • YOUR SMART VOICE ASSISTANT</p>
+</div>
+
+<script>
+const MODEL = "gemini-2.0-flash";
+const Cap = window.Capacitor;
+const isNative = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+
+const app = document.getElementById("app");
+const statusText = document.getElementById("status");
+const chat = document.getElementById("chat");
+const box = document.getElementById("box");
+
+let API_KEY = localStorage.getItem("monday_key") || "";
+let running = false;
+let awake = false;
+let busy = false;
+let listening = false;
+let history = [];
+let voices = [];
+
+function plugin(name) {
+  return Cap && Cap.Plugins ? Cap.Plugins[name] : null;
+}
+
+function addMsg(text, who) {
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  d.innerText = text;
+  chat.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function ensureKey() {
+  if (API_KEY) return true;
+  const k = prompt("உங்கள் Gemini API key-ஐ இங்கே ஒட்டுங்கள் (aistudio.google.com-ல் கிடைக்கும்):");
+  if (k && k.trim()) {
+    API_KEY = k.trim();
+    localStorage.setItem("monday_key", API_KEY);
+    return true;
+  }
+  return false;
+}
+
+function changeKey() {
+  const k = prompt("புதிய Gemini API key-ஐ ஒட்டுங்கள்:");
+  if (k && k.trim()) {
+    API_KEY = k.trim();
+    localStorage.setItem("monday_key", API_KEY);
+    addMsg("API key சேமிக்கப்பட்டது.", "bot");
+  }
+}
+
+function hasTamil(text) {
+  return /[\u0B80-\u0BFF]/.test(text);
+}
+
+/* ---------- Speaking ---------- */
+
+function loadVoices() {
+  if (window.speechSynthesis) voices = window.speechSynthesis.getVoices();
+}
+loadVoices();
+if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = loadVoices;
+
+function pickVoice(lang) {
+  const list = voices.filter(v => v.lang.replace("_", "-").toLowerCase().startsWith(lang.toLowerCase().slice(0, 2)));
+  const male = list.find(v => /male/i.test(v.name) && !/female/i.test(v.name));
+  return male || list[0] || null;
+}
+
+function afterSpeak() {
+  busy = false;
+  app.classList.remove("active");
+  statusText.innerText = running ? "Hey Monday என்று சொல்லுங்கள்" : "தயார்";
+  if (running) setTimeout(startListening, 600);
+}
+
+async function speak(message) {
+  await stopListening();
+  busy = true;
+  app.classList.add("active");
+  statusText.innerText = "Monday AI பேசுகிறது...";
+  const lang = hasTamil(message) ? "ta-IN" : "en-IN";
+
+  const tts = plugin("TextToSpeech");
+  if (isNative && tts) {
+    try {
+      await tts.stop();
+      await tts.speak({ text: message, lang: lang, rate: 0.95, pitch: 0.9, volume: 1.0 });
+    } catch (e) {}
+    afterSpeak();
+    return;
+  }
+
+  if (!window.speechSynthesis) { afterSpeak(); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(message);
+  u.lang = lang;
+  u.rate = 0.95;
+  u.pitch = 0.9;
+  const v = pickVoice(lang);
+  if (v) u.voice = v;
+  u.onend = u.onerror = afterSpeak;
+  window.speechSynthesis.speak(u);
+}
+
+/* ---------- Listening ---------- */
+
+const WebSR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let webRec = null;
+
+async function startListening() {
+  if (!running || busy || listening) return;
+  listening = true;
+  statusText.innerText = awake ? "சொல்லுங்கள், கேட்கிறேன்..." : "Hey Monday என்று சொல்லுங்கள்";
+
+  const sr = plugin("SpeechRecognition");
+  if (isNative && sr) {
+    try {
+      const res = await sr.start({
+        language: "ta-IN",
+        maxResults: 3,
+        partialResults: false,
+        popup: false
+      });
+      listening = false;
+      if (res && res.matches && res.matches.length) {
+        handleHeard(res.matches[0]);
+      } else if (running && !busy) {
+        setTimeout(startListening, 400);
+      }
+    } catch (e) {
+      listening = false;
+      const msg = String(e && e.message ? e.message : e).toLowerCase();
+      if (msg.includes("permission") || msg.includes("denied")) {
+        running = false;
+        statusText.innerText = "Mic அனுமதி மறுக்கப்பட்டது. Settings-ல் அனுமதியுங்கள்.";
+        return;
+      }
+      if (running && !busy) setTimeout(startListening, 1200);
+    }
+    return;
+  }
+
+  if (!WebSR) {
+    listening = false;
+    running = false;
+    addMsg("இந்த Browser Voice Recognition ஆதரிக்கவில்லை. Chrome பயன்படுத்தவும்.", "bot");
+    return;
+  }
+
+  webRec = new WebSR();
+  webRec.lang = "ta-IN";
+  webRec.continuous = false;
+  webRec.interimResults = false;
+  webRec.onresult = ev => handleHeard(ev.results[0][0].transcript);
+  webRec.onerror = ev => {
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+      running = false;
+      statusText.innerText = "Mic அனுமதி மறுக்கப்பட்டது. Browser settings-ல் அனுமதியுங்கள்.";
+    }
+  };
+  webRec.onend = () => {
+    listening = false;
+    webRec = null;
+    if (running && !busy) setTimeout(startListening, 500);
+  };
+  try { webRec.start(); } catch (e) { listening = false; webRec = null; }
+}
+
+async function stopListening() {
+  const sr = plugin("SpeechRecognition");
+  if (isNative && sr) {
+    try { await sr.stop(); } catch (e) {}
+  }
+  if (webRec) {
+    webRec.onend = null;
+    webRec.onerror = null;
+    try { webRec.stop(); } catch (e) {}
+    webRec = null;
+  }
+  listening = false;
+}
+
+async function startMonday() {
+  if (!ensureKey()) {
+    addMsg("API key இல்லாமல் பதில் சொல்ல முடியாது.", "bot");
+    return;
+  }
+  const sr = plugin("SpeechRecognition");
+  if (isNative && sr) {
+    try {
+      const p = await sr.requestPermissions();
+      if (p && p.speechRecognition && p.speechRecognition !== "granted") {
+        statusText.innerText = "Mic அனுமதி தேவை.";
+        return;
+      }
+    } catch (e) {}
+  }
+  running = true;
+  awake = false;
+  startListening();
+}
+
+async function stopMonday() {
+  running = false;
+  awake = false;
+  busy = false;
+  const tts = plugin("TextToSpeech");
+  if (isNative && tts) { try { await tts.stop(); } catch (e) {} }
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+  await stopListening();
+  app.classList.remove("active");
+  statusText.innerText = "நிறுத்தப்பட்டது";
+}
+
+/* ---------- Understanding ---------- */
+
+function handleHeard(command) {
+  command = (command || "").trim();
+  if (!command) return afterHeardNothing();
+  const lower = command.toLowerCase();
+  const wake = /(hey|hay|hi|ஹே|ஹேய்)\s*(monday|mandey|munday|மண்டே|மண்டேய்)/i;
+  const m = lower.match(wake);
+
+  if (m) {
+    const rest = command.slice(m.index + m[0].length).replace(/^[\s,.!?]+/, "");
+    if (rest.length > 1) {
+      awake = false;
+      ask(rest);
+    } else {
+      awake = true;
+      speak("சொல்லுங்கள், கேட்கிறேன்.");
+    }
+    return;
+  }
+
+  if (awake) {
+    awake = false;
+    ask(command);
+    return;
+  }
+  afterHeardNothing();
+}
+
+function afterHeardNothing() {
+  if (running && !busy) setTimeout(startListening, 300);
+}
+
+function wordIn(text, words) {
+  return words.some(w => new RegExp("(^|[^a-z])" + w + "([^a-z]|$)", "i").test(text));
+}
+
+function localAnswer(text) {
+  const t = text.toLowerCase();
+  if (t.includes("நேரம்") || wordIn(t, ["time"])) {
+    const s = new Date().toLocaleTimeString("ta-IN", { hour: "numeric", minute: "2-digit" });
+    return "இப்போது நேரம் " + s;
+  }
+  return null;
+}
+
+/* ---------- Brain (Gemini) ---------- */
+
+async function ask(text) {
+  addMsg(text, "user");
+
+  const local = localAnswer(text);
+  if (local) {
+    addMsg(local, "bot");
+    speak(local);
+    return;
+  }
+
+  if (!ensureKey()) {
+    const m = "முதலில் Gemini API key-ஐ சேர்க்கவும்.";
+    addMsg(m, "bot");
+    speak(m);
+    return;
+  }
+
+  statusText.innerText = "யோசிக்கிறேன்...";
+  history.push({ role: "user", parts: [{ text: text }] });
+
+  try {
+    const res = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent?key=" + API_KEY,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: "You are Monday AI, a friendly voice assistant. Reply in the same language the user used (Tamil or English). Keep answers short, two or three sentences, because they are spoken aloud. Do not use markdown." }]
+          },
+          contents: history.slice(-12)
+        })
+      }
+    );
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error ? data.error.message : "Error");
+    const reply = data.candidates[0].content.parts[0].text.trim();
+    history.push({ role: "model", parts: [{ text: reply }] });
+    addMsg(reply, "bot");
+    speak(reply);
+  } catch (err) {
+    history.pop();
+    const m = "மன்னிக்கவும், பதில் பெற முடியவில்லை.";
+    addMsg(m + " (" + err.message + ")", "bot");
+    speak(m);
+  }
+}
+
+function sendTyped() {
+  const t = box.value.trim();
+  if (!t) return;
+  box.value = "";
+  ask(t);
+}
+box.addEventListener("keydown", e => { if (e.key === "Enter") sendTyped(); });
+</script>
+</body>
+</html>
