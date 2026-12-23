@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kadai Bill</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:12px 12px 90px;background:#f7f9fd;color:#17223b}
+h2{color:#1d5fc4;margin:8px 0}
+input,select,button{font-size:16px;padding:11px;border-radius:14px;border:1px solid #c5d3ee}
+input,select{width:100%;margin:4px 0;background:#fff}
+button{background:#1d5fc4;color:#fff;border:0;margin:4px 2px}
+button.alt{background:#fff;color:#1d5fc4;border:1px solid #1d5fc4}
+.row{background:#fff;border:1px solid #dbe5f7;border-radius:14px;padding:10px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wide{width:100%;margin:6px 0;padding:16px}
+.mic{display:block;width:128px;height:128px;border-radius:50%;font-size:48px;margin:28px auto 8px;box-shadow:0 0 0 14px #dce8fc}
+.hint{text-align:center;color:#667;margin:20px 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd}
+nav button{flex:1;background:none;color:#555;padding:14px 2px;margin:0;font-size:14px}
+nav button.on{color:#1d5fc4;font-weight:bold}
+img{max-width:100%;border-radius:8px}
+@media print{nav,.noprint{display:none}}
+body{font-size:19px;line-height:1.4}
+input,select,button{font-size:19px;min-height:54px}
+h2{font-size:28px}
+.wide{padding:20px;font-weight:bold}
+.row{padding:14px}
+.mic{width:160px;height:160px;font-size:64px}
+body{padding-bottom:110px}
+nav button{font-size:15px;min-height:64px}
+nav button.on{background:#dce8fc;border-radius:0}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const app = $('app');
+const blank = { shop: '', bills: [], items: [], staff: [], khata: [], reminders: [], upi: '', seq: 0 };
+let db = blank;
+try { db = { ...blank, ...JSON.parse(localStorage.getItem('kb2')) }; } catch {}
+const save = () => { try { localStorage.setItem('kb2', JSON.stringify(db)); } catch { alert('Phone storage full: save aagala'); } };
+
+let draft = null, billType = 'sale', showHeld = false;
+const money = n => '₹' + n.toFixed(2);
+const total = b => b.amount ?? b.lines.reduce((t, l) => t + l.qty * l.rate, 0);
+const today = d => new Date(d).toDateString() === new Date().toDateString();
+
+// Text eppavum textContent: user type panradhu HTML-a odaadhu
+function el(tag, text, parent = app, cls = '') {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  parent.appendChild(e);
+  return e;
+}
+function btn(text, fn, parent = app, cls = '') { const b = el('button', text, parent, cls); b.onclick = fn; return b; }
+function input(placeholder, type = 'text', parent = app) {
+  const i = el('input', '', parent);
+  i.placeholder = placeholder; i.type = type;
+  if (type === 'number') { i.min = 0; i.step = 'any'; }
+  return i;
+}
+function screen(title) { app.textContent = ''; el('h2', title); scrollTo(0, 0); }
+
+// ---------- Voice ----------
+// "<peru> <qty> [unit] <rate>" pala items thodarndhu sollalam
+function parse(text) {
+  const re = /\s*(.+?)\s+(\d+(?:\.\d+)?)\s*(kilograms?|kilo|kg|grams?|gm|g|litres?|liters?|ltr|packets?|pieces?|pcs|கிலோ|கிராம்|லிட்டர்|பாக்கெட்)?\s+(\d+(?:\.\d+)?)(?!\d)\s*(?:rupees?|rs|ரூபாய்)?\s*(?:,|\.(?!\d))?/giy;
+  const lines = []; let m, end = 0;
+  text = text.trim();
+  while ((m = re.exec(text))) {
+    let qty = +m[2], unit = m[3] || '';
+    if (/^(g|gm|grams?|கிராம்)$/i.test(unit)) { qty /= 1000; unit = 'kg'; }
+    lines.push({ name: m[1], qty, unit, rate: +m[4] });
+    end = re.lastIndex;
+  }
+  return { lines, rest: text.slice(end).trim() };
+}
+function heard(text) {
+  const { lines, rest } = parse(text);
+  draft.lines.push(...lines);
+  editor();
+  if (rest) typeVoice(rest, 'Idhu puriyala, thiruthunga (peru, alavu, vilai)');
+}
+// Browser mic velai seiyalana: keyboard-oda mic use pannalam
+function typeVoice(text = '', msg = 'Keela box-a thottu, keyboard-la irukkura 🎤 azhuthi pesunga') {
+  $('voicebox')?.remove();
+  const box = el('div', '', app, 'row noprint'); box.id = 'voicebox';
+  box.style.flexDirection = 'column';
+  el('b', msg, box);
+  const i = input('arisi 2 kilo 60', 'text', box); i.value = text;
+  btn('Bill-la serkka', () => { if (i.value.trim()) heard(i.value); }, box, 'wide');
+  i.focus(); box.scrollIntoView();
+}
+function speakLine() {
+  if (draft.amount !== undefined) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return typeVoice();
+  const r = new SR();
+  r.lang = 'ta-IN';
+  r.onresult = e => heard(e.results[0][0].transcript);
+  r.onerror = e => typeVoice('', `Mic velai seiyala (${e.error}). Keyboard-la irukkura 🎤 azhuthi pesunga`);
+  try { r.start(); } catch { typeVoice(); }
+}
+
+// ---------- Home ----------
+function home() {
+  screen('Kadai Bill');
+  const shop = input('Kadai peru, phone');
+  shop.value = db.shop; shop.oninput = () => { db.shop = shop.value; save(); };
+  btn('🎤', () => { start('sale'); editor(); speakLine(); }, app, 'mic').setAttribute('aria-label', 'Pesi bill podunga');
+  el('p', 'Item, alavu, vilai sollunga', app, 'hint');
+  btn('✏️ Manual bill (sales)', () => menu('sale'), app, 'wide alt');
+  btn('🚚 Supplier bill (purchase)', () => menu('purchase'), app, 'wide alt');
+  btn('▦ UPI QR code', qr, app, 'wide alt');
+  btn('🔔 Reminders', reminders, app, 'wide alt');
+}
+function qr() {
+  screen('UPI QR');
+  const id = input('UPI ID (name@bank)'), amt = input('Amount (optional)', 'number');
+  id.value = db.upi || '';
+  const out = el('div'); out.style.cssText = 'background:#fff;padding:20px;display:flex;justify-content:center;margin:10px 0';
+  btn('QR kaattu', () => {
+    if (!id.value.includes('@')) return alert('Sariyaana UPI ID podunga');
+    if (!window.QRCode) return alert('QR-ku internet venum');
+    db.upi = id.value.trim(); save(); out.textContent = '';
+    new QRCode(out, { text: 'upi://pay?pa=' + encodeURIComponent(db.upi) + '&pn=' + encodeURIComponent(db.shop || 'Shop') + '&cu=INR' + (+amt.value > 0 ? '&am=' + amt.value : ''), width: 220, height: 220 });
+  }, app, 'wide');
+}
+function reminders() {
+  screen('Reminders');
+  const what = input('Enna nyabagam (ex: Kumar kitta panam)'), when = input('Date', 'date');
+  btn('+ Add', () => {
+    if (!what.value || !when.value) return;
+    db.reminders.push({ what: what.value, when: when.value }); save(); reminders();
+  }, app, 'wide');
+  [...db.reminders].sort((a, b) => a.when.localeCompare(b.when)).forEach(x => {
+    const r = el('div', '', app, 'row'); el('span', x.when + ' • ' + x.what, r);
+    btn('✓', () => { db.reminders.splice(db.reminders.indexOf(x), 1); save(); reminders(); }, r, 'alt');
+  });
+}
+function start(type, extra = {}) { draft = { type, lines: [], party: '', staff: '', note: '', ...extra }; }
+function menu(type) {
+  screen(type === 'sale' ? 'Manual bill' : 'Supplier bill');
+  if (type === 'purchase') btn('🎤 Pesi podunga', () => { start(type); editor(); speakLine(); }, app, 'wide');
+  btn('₹ Quick entry (amount mattum)', () => { start(type, { amount: 0 }); editor(); }, app, 'wide alt');
+  btn('☰ Item type panni', () => { start(type); editor(); }, app, 'wide alt');
+  btn(type === 'sale' ? '🖼 Customer list photo' : '🖼 Supplier bill photo', () => { start(type); pickPhoto(); }, app, 'wide alt');
+  btn('← Back', home, app, 'alt');
+}
+function pickPhoto() {
+  const f = document.createElement('input');
+  f.type = 'file'; f.accept = 'image/*';
+  f.onchange = () => {
+    const img = new Image();
+    img.onload = () => { // chinnadhaakki save panrom
+      const c = document.createElement('canvas');
+      const s = Math.min(1, 800 / img.width);
+      c.width = img.width * s; c.height = img.height * s;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      draft.photo = c.toDataURL('image/jpeg', 0.7);
+      URL.revokeObjectURL(img.src);
+      editor();
+    };
+    img.src = URL.createObjectURL(f.files[0]);
+  };
+  f.click();
+}
+
+// ---------- Bill editor ----------
+function editor() {
+  screen(draft.type === 'sale' ? 'Sales bill' : 'Purchase bill');
+  const party = input(draft.type === 'sale' ? 'Customer peru' : 'Supplier peru');
+  party.value = draft.party; party.oninput = () => draft.party = party.value;
+  const who = el('select');
+  ['', ...db.staff].forEach(s => { const o = el('option', s || 'Staff (optional)', who); o.value = s; });
+  who.value = draft.staff; who.onchange = () => draft.staff = who.value;
+  if (draft.photo) el('img').src = draft.photo;
+
+  if (draft.amount !== undefined) {
+    const amt = input('Amount', 'number'), note = input('Note');
+    amt.value = draft.amount || ''; amt.oninput = () => draft.amount = +amt.value;
+    note.value = draft.note; note.oninput = () => draft.note = note.value;
+  } else {
+    draft.lines.forEach((l, n) => {
+      const r = el('div', '', app, 'row');
+      el('span', `${l.name}: ${l.qty} ${l.unit} × ${l.rate} = ${money(l.qty * l.rate)}`, r);
+      btn('✕', () => { draft.lines.splice(n, 1); editor(); }, r, 'alt noprint');
+    });
+    const box = el('div', '', app, 'noprint');
+    const name = input('Item', 'text', box), qty = input('Qty', 'number', box), rate = input('Rate', 'number', box);
+    const list = el('datalist', '', box); list.id = 'itemlist';
+    db.items.forEach(i => el('option', '', list).value = i.name);
+    name.setAttribute('list', 'itemlist');
+    name.onchange = () => { const i = db.items.find(x => x.name === name.value); if (i) rate.value = i.rate; };
+    btn('+ Add', () => {
+      if (!name.value || !(+qty.value > 0) || rate.value === '') return alert('Item, qty, rate podunga');
+      draft.lines.push({ name: name.value, qty: +qty.value, unit: '', rate: +rate.value });
+      editor();
+    }, box);
+    btn('🎤', speakLine, box);
+  }
+  if (draft.amount === undefined) el('h2', 'Total: ' + money(total(draft)));
+  const bar = el('div', '', app, 'noprint');
+  btn('Save', () => finish(false), bar);
+  btn('Hold', () => finish(true), bar, 'alt');
+  btn('Share', share, bar, 'alt');
+  btn('Print / PDF', () => print(), bar, 'alt');
+}
+function finish(held) {
+  if (!(total(draft) > 0)) return alert('Bill kaaliya irukku');
+  draft.held = held;
+  draft.date ??= Date.now();
+  if (!held) draft.no ??= ++db.seq;
+  const at = db.bills.findIndex(b => b.id === draft.id);
+  draft.id ??= Date.now();
+  if (at >= 0) db.bills[at] = draft; else db.bills.push(draft);
+  if (!held && draft.type === 'sale') draft.lines.forEach(l => {
+    if (!db.items.some(i => i.name.toLowerCase() === l.name.toLowerCase())) db.items.push({ group: 'Matravai', name: l.name, rate: l.rate });
+  });
+  billType = draft.type; showHeld = held;
+  save(); go(1);
+}
+function share() {
+  const text = [db.shop, draft.party,
+    ...draft.lines.map(l => `${l.name} ${l.qty} ${l.unit} x ${l.rate} = ${money(l.qty * l.rate)}`),
+    'Total: ' + money(total(draft))].filter(Boolean).join('\n');
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else open('https://wa.me/?text=' + encodeURIComponent(text));
+}
+
+// ---------- Bills ----------
+function bills() {
+  screen('Bills');
+  btn('Sales', () => { billType = 'sale'; bills(); }, app, billType === 'sale' ? '' : 'alt');
+  btn('Purchases', () => { billType = 'purchase'; bills(); }, app, billType === 'purchase' ? '' : 'alt');
+  const mine = db.bills.filter(b => b.type === billType);
+  const day = mine.filter(b => !b.held && today(b.date));
+  el('div', `Innaiku: ${money(day.reduce((t, b) => t + total(b), 0))} • ${day.length} bills`, app, 'row');
+  btn('Saved', () => { showHeld = false; bills(); }, app, showHeld ? 'alt' : '');
+  btn('On hold', () => { showHeld = true; bills(); }, app, showHeld ? '' : 'alt');
+  btn('⬇ Download', download, app, 'alt');
+  const search = input('Peru search');
+  const list = el('div');
+  const draw = () => {
+    list.textContent = '';
+    mine.filter(b => b.held === showHeld && b.party.toLowerCase().includes(search.value.toLowerCase()))
+      .reverse().forEach(b => {
+        const r = el('div', '', list, 'row');
+        el('span', `${b.no ? '#' + b.no : 'Hold'} ${b.party} • ${new Date(b.date).toLocaleDateString('en-IN')} • ${money(total(b))}`, r);
+        btn('Open', () => { draft = structuredClone(b); editor(); }, r, 'alt');
+      });
+  };
+  search.oninput = draw; draw();
+}
+function download() {
+  const q = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+  const rows = [['No', 'Date', 'Type', 'Name', 'Total'],
+    ...db.bills.filter(b => !b.held).map(b => [b.no, new Date(b.date).toLocaleDateString('en-IN'), b.type, b.party, total(b)])];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\n')], { type: 'text/csv' }));
+  a.download = 'bills.csv'; a.click();
+}
+
+// ---------- Items ----------
+const groups = ['Kaaikari & Pazham', 'Arisi & Maavu', 'Paruppu', 'Ennai & Nei', 'Masala', 'Sakkarai & Uppu', 'Paal & Muttai', 'Tea & Coffee', 'Matravai'];
+function items() {
+  screen('Items');
+  const g = el('select'); groups.forEach(x => el('option', x, g));
+  const name = input('Item peru'), rate = input('Rate', 'number');
+  btn('+ Add item', () => {
+    if (!name.value || rate.value === '') return;
+    db.items.push({ group: g.value, name: name.value, rate: +rate.value }); save(); items();
+  }, app, 'wide');
+  groups.forEach(x => {
+    const mine = db.items.filter(i => i.group === x);
+    el('h3', `${x} (${mine.length})`);
+    mine.forEach(i => {
+      const r = el('div', '', app, 'row'); el('span', `${i.name}: ${money(i.rate)}`, r);
+      btn('✕', () => { db.items.splice(db.items.indexOf(i), 1); save(); items(); }, r, 'alt');
+    });
+  });
+}
+
+// ---------- Staff ----------
+function staff() {
+  screen('Staff');
+  const name = input('Staff peru');
+  btn('+ Add staff', () => {
+    const v = name.value.trim();
+    if (v && !db.staff.includes(v)) { db.staff.push(v); save(); staff(); }
+  }, app, 'wide');
+  db.staff.forEach(s => {
+    const mine = db.bills.filter(b => b.staff === s && b.type === 'sale' && !b.held && today(b.date));
+    el('div', `${s}: innaiku ${mine.length} bills, ${money(mine.reduce((t, b) => t + total(b), 0))}`, app, 'row');
+  });
+}
+
+// ---------- Khata ----------
+function khata() {
+  screen('Khata (kadan kanakku)');
+  const name = input('Customer peru'), amt = input('Amount', 'number');
+  const add = sign => {
+    if (!name.value.trim() || !(+amt.value > 0)) return alert('Peru, amount podunga');
+    db.khata.push({ name: name.value.trim(), amount: sign * +amt.value, date: Date.now() }); save(); khata();
+  };
+  btn('Kadan koduthen', () => add(1));
+  btn('Panam vandhuchu', () => add(-1), app, 'alt');
+  const bal = new Map();
+  db.khata.forEach(k => bal.set(k.name, (bal.get(k.name) || 0) + k.amount));
+  bal.forEach((v, n) => el('div', `${n}: ${v >= 0 ? 'vara vendiyadhu' : 'advance'} ${money(Math.abs(v))}`, app, 'row'));
+}
+
+const tabs = [['Home', home], ['Bills', bills], ['Items', items], ['Staff', staff], ['Khata', khata]];
+function go(n) {
+  [...$('nav').children].forEach((b, i) => b.className = i === n ? 'on' : '');
+  tabs[n][1]();
+}
+tabs.forEach(([label], n) => btn(label, () => go(n), $('nav')));
+go(0);
+</script>
+</body>
+</html>
