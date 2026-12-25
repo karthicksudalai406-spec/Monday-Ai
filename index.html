@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MSP Vegetables - Voice Billing</title>
+  <title>MSP Vegetables - Billing</title>
   <style>
     :root {
       --primary: #1d63dc;
@@ -18,7 +18,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; }
-    .app-shell { max-width: 520px; margin: 0 auto; background: var(--bg); min-height: 100vh; position: relative; padding-bottom: 125px; }
+    .app-shell { max-width: 520px; margin: 0 auto; background: var(--bg); min-height: 100vh; position: relative; padding-bottom: 90px; }
 
     .topbar { background: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
     .bill-title { font-size: 18px; font-weight: 700; }
@@ -27,12 +27,6 @@
     .chip-blue { border: none; background: #eff6ff; color: var(--primary); padding: 7px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
     .icon-btn { background: none; border: none; cursor: pointer; font-size: 18px; padding: 4px 6px; border-radius: 8px; }
 
-    .quick-rates { background: #fff; padding: 12px 16px; border-bottom: 1px solid var(--border); }
-    .quick-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
-    .chips-wrap { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-    .veg-chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 600; }
-    .veg-chip-add { background: none; border: none; cursor: pointer; font-weight: 600; color: var(--text); }
-    .veg-chip-edit { background: none; border: none; cursor: pointer; color: var(--primary); font-size: 12px; }
 
     .section-head { padding: 16px 16px 10px; display: flex; justify-content: space-between; align-items: center; }
     .add-btn { border: 1.5px solid var(--primary); background: #fff; color: var(--primary); padding: 6px 12px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
@@ -46,13 +40,6 @@
     .item-actions { display: flex; align-items: center; gap: 6px; }
     .item-amt { font-size: 16px; font-weight: 700; min-width: 58px; text-align: right; }
 
-    .floating-voice {
-      position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
-      background: var(--primary); color: #fff; border: none; padding: 12px 24px;
-      border-radius: 30px; font-weight: 700; font-size: 15px;
-      box-shadow: 0 4px 12px rgba(29, 99, 220, 0.35); white-space: nowrap;
-      display: flex; align-items: center; gap: 8px; cursor: pointer; z-index: 30;
-    }
 
     .bottom-bar {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -62,15 +49,6 @@
     .total-val { font-size: 22px; font-weight: 800; }
     .btn-generate { background: var(--success); color: #fff; border: none; padding: 12px 20px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
 
-    .control-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.92); z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; color: #fff; }
-    .control-overlay.active { display: flex; }
-    .status-badge { background: rgba(255,255,255,0.18); padding: 6px 16px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-bottom: 16px; }
-    .live-transcript { width: 100%; max-width: 450px; background: rgba(0,0,0,0.35); border-radius: 12px; padding: 16px; min-height: 110px; font-size: 18px; text-align: center; border: 1px dashed rgba(255,255,255,0.35); margin-bottom: 20px; display: flex; align-items: center; justify-content: center; line-height: 1.5; }
-    .controls { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
-    .ctrl-btn { border: none; padding: 12px 22px; border-radius: 28px; font-size: 15px; font-weight: 700; cursor: pointer; color: #fff; }
-    .btn-pause { background: var(--warn); }
-    .btn-stop { background: var(--danger); }
-    .btn-finish { background: var(--success); width: 100%; max-width: 450px; margin-top: 12px; }
 
     .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
     .backdrop.active { display: flex; }
@@ -93,30 +71,37 @@
       #printableArea { position: fixed; left: 0; top: 0; width: 100%; margin: 0; box-shadow: none; }
     }
 
-    .control-overlay { background: linear-gradient(#c3d8fc, #2a69d4 90%); justify-content: space-between; padding: 40px 20px; }
-    .listen-title { font-size: 20px; font-weight: 700; }
-    .wave { display: flex; gap: 4px; align-items: center; height: 40px; }
-    .wave i { width: 4px; height: 8px; background: #fff; border-radius: 2px; animation: wave .8s ease-in-out infinite alternate; }
-    @keyframes wave { to { height: 34px; } }
-    .paused .wave i { animation-play-state: paused; }
-    .status-badge { margin: 0; font-size: 18px; padding: 10px 24px; }
-    .timer { font-size: 18px; font-weight: 700; }
-    .live-transcript { background: rgba(0,0,0,0.18); max-height: 30vh; overflow-y: auto; margin: 0; }
-    .controls { background: #fff; border-radius: 40px; padding: 8px; flex-wrap: nowrap; }
-    .ctrl-btn { background: #eff6ff; color: var(--primary); min-width: 110px; }
-    .processing { position: fixed; inset: 0; background: #fff; z-index: 105; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 20px; color: var(--primary); font-weight: 700; }
-    .processing.active { display: flex; }
     .bar { width: 80%; max-width: 400px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
-    .bar i { display: block; width: 50%; height: 100%; background: var(--primary); animation: slide 1s linear infinite; }
-    @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(200%); } }
     .r-item { border-bottom: 1px dashed #999; padding: 4px 0; font-size: 14px; }
     .r-item .r-row { margin: 2px 0; padding-left: 16px; }
-    .no-rate { border-color: var(--danger); background: #fef2f2; }
-    .warn-text { color: var(--danger); font-size: 12px; font-weight: 700; }
     .customer { display: flex; gap: 6px; padding: 12px 16px 0; }
     .customer .input { flex: 1; min-width: 0; padding: 8px 10px; font-size: 14px; }
     .customer button { white-space: nowrap; }
     .held-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .item-sheet { padding: 24px 20px; max-height: 92vh; }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .x-btn { border: none; background: none; font-size: 22px; cursor: pointer; }
+    .f { display: block; position: relative; margin-bottom: 14px; }
+    .f input, .f select { width: 100%; height: 54px; padding: 0 14px; border: 1px solid #94a3b8; border-radius: 10px; font-size: 16px; background: #fff; }
+    .f span { position: absolute; left: 11px; top: 17px; padding: 0 4px; background: #fff; color: var(--muted); pointer-events: none; }
+    .f input:focus + span, .f input:not(:placeholder-shown) + span, .f select + span { top: -8px; font-size: 12px; }
+    .f b { color: var(--danger); }
+    .pack-btn { border: 1.5px solid var(--primary); background: #fff; color: var(--primary); border-radius: 8px; padding: 9px 16px; margin-bottom: 18px; font-size: 14px; }
+    .check { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .check input { width: 20px; height: 20px; }
+    .check small { color: var(--muted); }
+    .save-box { border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .save-box small { display: block; }
+    .big-btn { height: 48px; border-radius: 10px; border: 1.5px solid var(--primary); background: #fff; color: var(--primary); font-size: 16px; cursor: pointer; }
+    .big-btn.ok { background: var(--primary); color: #fff; }
+    .big-btn:disabled { opacity: 0.55; }
+    .quick-rates { background: #fff; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+    .quick-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; max-height: 72px; overflow-y: auto; }
+    .veg-chip { display: inline-flex; align-items: center; height: 32px; white-space: nowrap; background: #f8fafc; border: 1px solid var(--border); border-radius: 999px; padding: 0 4px; }
+    .veg-chip button { background: none; border: none; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text); padding: 0 6px; height: 100%; }
+    .veg-chip .veg-chip-edit { color: var(--primary); font-size: 16px; }
+    .del-btn { width: 100%; margin-top: 10px; border-color: var(--danger); color: var(--danger); }
   </style>
 </head>
 <body>
@@ -134,8 +119,8 @@
 
     <div class="quick-rates">
       <div class="quick-head">
-        <span>விரைவுப் பட்டியல் (தொட்டுச் சேர்க்க / ✎ விலை மாற்ற)</span>
-        <button class="icon-btn" style="font-size:13px;color:var(--primary);font-weight:700;" onclick="addNewCatalogVeg()">+ Veg</button>
+        <span>விரைவுப் பட்டியல் (தொட்டுச் சேர்க்க / ✎ திருத்த, நீக்க)</span>
+        <button class="add-btn" onclick="openCatalogForm(-1)">+ Veg</button>
       </div>
       <div class="chips-wrap" id="quickChips"></div>
     </div>
@@ -153,10 +138,6 @@
 
     <div class="items-list" id="itemsList"></div>
 
-    <button class="floating-voice" onclick="startVoiceSession()">
-      <span>🎤</span> Start Voice Billing
-    </button>
-
     <div class="bottom-bar">
       <div>
         <div style="font-size: 12px; color: var(--muted);">மொத்தம்</div>
@@ -166,37 +147,33 @@
     </div>
   </div>
 
-  <!-- Voice Control Overlay -->
-  <div class="control-overlay" id="voiceControlOverlay">
-    <div class="listen-title" id="listenTitle">I'm Listening...</div>
-    <div class="wave" id="wave"></div>
-    <div class="status-badge" id="recordingStatus">Recording</div>
-    <div class="timer" id="recTimer">0:00 / 5:00</div>
-    <div class="live-transcript" id="liveTranscriptDisplay">காய்கறி → அளவு → ரேட் எனப் பேசுங்கள்...</div>
-    <div class="controls">
-      <button class="ctrl-btn" id="pauseBtn" onclick="togglePause()">Pause</button>
-      <button class="ctrl-btn" onclick="stopVoiceSession()">Stop</button>
-    </div>
-  </div>
-  <div class="processing" id="processing">Processing.....<div class="bar"><i></i></div></div>
-
   <!-- Item Add/Edit Modal -->
   <div class="backdrop" id="itemModal">
-    <div class="sheet">
-      <h3 style="margin-bottom: 14px;" id="itemModalTitle">பொருள் திருத்தம்</h3>
-      <div class="field"><label>பெயர்</label><input class="input" id="mName" /></div>
+    <div class="sheet item-sheet">
+      <div class="sheet-head"><h2 id="itemModalTitle">Add New Item</h2><button class="x-btn" onclick="closeModal('itemModal')">✕</button></div>
+      <label class="f"><input id="mName" list="savedItems" autocomplete="off" placeholder=" " oninput="pickSaved()" /><span>Item Name <b>*</b></span></label>
+      <datalist id="savedItems"></datalist>
+      <button class="pack-btn" id="packBtn" onclick="showPack()">+ Pack size</button>
+      <label class="f" id="packField"><input id="mPack" placeholder=" " /><span>Pack size</span></label>
       <div class="grid-2">
-        <div class="field"><label>அளவு</label><input class="input" type="number" id="mQty" step="0.05" oninput="calcAmt()" /></div>
-        <div class="field"><label>அலகு</label><select class="select" id="mUnit" onchange="calcAmt()"><option value="kg">kg</option><option value="g">g</option><option value="pcs">pcs</option></select></div>
+        <label class="f"><input type="number" inputmode="decimal" id="mQty" placeholder=" " oninput="calcAmt()" /><span>Quantity</span></label>
+        <label class="f"><select id="mUnit" onchange="calcAmt()"><option value="kg">kg</option><option value="g">g</option><option value="pcs">pcs</option></select><span>Unit</span></label>
+      </div>
+      <label class="check"><input type="checkbox" id="mUseMrp" onchange="toggleMrp()" /> Use MRP <small>price as a % off the MRP</small></label>
+      <div class="grid-2" id="mrpFields">
+        <label class="f"><input type="number" inputmode="decimal" id="mMrp" placeholder=" " oninput="applyMrp()" /><span>MRP (₹)</span></label>
+        <label class="f"><input type="number" inputmode="decimal" id="mOff" placeholder=" " oninput="applyMrp()" /><span>% off</span></label>
       </div>
       <div class="grid-2">
-        <div class="field"><label>ரேட் (₹)</label><input class="input" type="number" id="mRate" oninput="calcAmt()" /></div>
-        <div class="field"><label>மொத்தம்</label><input class="input" type="number" id="mAmt" readonly /></div>
+        <label class="f"><input type="number" inputmode="decimal" id="mRate" placeholder=" " oninput="calcAmt()" /><span>Rate</span></label>
+        <label class="f"><input type="number" inputmode="decimal" id="mAmt" placeholder=" " oninput="fromAmount()" /><span>Amount(₹) <b>*</b></span></label>
       </div>
-      <div style="display:flex; gap:10px;">
-        <button class="add-btn" style="flex:1; border-color:#cbd5e1;" onclick="closeModal('itemModal')">Cancel</button>
-        <button class="add-btn" style="flex:1; background:var(--primary); color:#fff;" onclick="saveItem()">Save</button>
+      <label class="check save-box"><input type="checkbox" id="mSave" /><span>🏷️ Save in your Items<small id="saveHint">Enter a rate to save it</small></span></label>
+      <div class="grid-2" id="formBtns">
+        <button class="big-btn" onclick="closeModal('itemModal')">✕ Cancel</button>
+        <button class="big-btn ok" id="mOk" onclick="saveItem()">✓ Okay</button>
       </div>
+      <button class="big-btn del-btn" id="mDelete" onclick="deleteCatalog()">🗑️ பட்டியலில் இருந்து நீக்கு</button>
     </div>
   </div>
 
@@ -264,12 +241,6 @@
     ];
 
     let catalog = JSON.parse(localStorage.getItem('msp_catalog_v2') || 'null') || structuredClone(DEFAULT_CATALOG);
-    // add new default vegetables to a list already saved on this phone
-    DEFAULT_CATALOG.forEach(d => {
-      const have = catalog.find(c => c.id === d.id);
-      if (have) have.aliases = [...new Set([...have.aliases, ...d.aliases])];
-      else if (!catalog.some(c => c.name === d.name)) catalog.push(structuredClone(d));
-    });
     let shop = JSON.parse(localStorage.getItem('msp_shop_v2') || 'null') || {
       name: 'MSP Vegetables',
       address: 'சங்கரன்கோவில் மெயின் ரோடு',
@@ -283,20 +254,12 @@
     let customer = localStorage.getItem('msp_customer_v2') || '';
     let held = JSON.parse(localStorage.getItem('msp_held_v2') || '[]');
 
-    // Voice state (deduped final chunks)
-    let recognition = null;
-    let isRecording = false;
-    let isPaused = false;
-    let finalChunks = [];
-    let interimText = '';
-    let sessionFinals = [];
-
     const saveCatalog = () => localStorage.setItem('msp_catalog_v2', JSON.stringify(catalog));
     const calcAmount = (qty, unit, rate) => unit === 'g' ? (qty / 1000) * rate : qty * rate;
 
     function initApp() {
       updateHeader();
-      renderChips();
+      renderSaved();
       showBill();
     }
 
@@ -304,50 +267,38 @@
       document.getElementById('headerBillNo').textContent = `Bill #${String(billSeq).padStart(3, '0')} • ${shop.address}`;
     }
 
-    function renderChips() {
-      const container = document.getElementById('quickChips');
-      container.innerHTML = '';
-      catalog.forEach((item, idx) => {
+    // saved items are suggested while typing a name, with their rate
+    function renderSaved() {
+      document.getElementById('quickChips').replaceChildren(...catalog.map((c, idx) => {
         const chip = document.createElement('div');
         chip.className = 'veg-chip';
-        const addBtn = document.createElement('button');
-        addBtn.className = 'veg-chip-add';
-        addBtn.textContent = `${item.name} ₹${item.rate}/${item.unit}`;
-        addBtn.onclick = () => addOrUpdateItem(item.name, item.unit === 'pcs' ? 2 : 1, item.unit, item.rate);
-
-        const editBtn = document.createElement('button');
-        editBtn.className = 'veg-chip-edit';
-        editBtn.textContent = '✎';
-        editBtn.onclick = () => {
-          const next = prompt(`${item.name} புதிய ரேட் (₹):`, item.rate);
-          if (next !== null && !Number.isNaN(parseFloat(next))) {
-            catalog[idx].rate = Math.max(0, parseFloat(next));
-            saveCatalog();
-            renderChips();
-          }
-        };
-        chip.append(addBtn, editBtn);
-        container.appendChild(chip);
-      });
+        const add = document.createElement('button');
+        add.textContent = `${c.name} ₹${+c.rate.toFixed(2)}/${c.unit}`;
+        add.onclick = () => addOrUpdateItem(c.name, c.unit === 'pcs' ? 2 : 1, c.unit, c.rate);
+        const edit = document.createElement('button');
+        edit.className = 'veg-chip-edit';
+        edit.textContent = '✎';
+        edit.onclick = () => openCatalogForm(idx);
+        chip.append(add, edit);
+        return chip;
+      }));
+      document.getElementById('savedItems').replaceChildren(...catalog.map(c => new Option(c.name)));
     }
 
-    function addNewCatalogVeg() {
-      const name = prompt('காய்கறி பெயர்:');
-      if (!name || !name.trim()) return;
-      const rate = parseFloat(prompt('ரேட் (₹):', '40'));
-      if (Number.isNaN(rate)) return;
-      const clean = name.trim();
-      catalog.push({ id: clean.toLowerCase(), name: clean, aliases: [clean.toLowerCase()], rate: Math.max(0, rate), unit: 'kg' });
-      saveCatalog();
-      renderChips();
+    function pickSaved() {
+      const c = catalog.find(x => x.name === $('mName').value.trim());
+      if (c) {
+        $('mRate').value = c.rate;
+        $('mUnit').value = c.unit;
+        calcAmt();
+      } else checkForm();
     }
 
-    function addOrUpdateItem(name, qty, unit, rate, noRate = false) {
-      const existing = billItems.find(i => i.name === name && i.unit === unit && i.rate === rate);
+    function addOrUpdateItem(name, qty, unit, rate) {
+      const existing = billItems.find(i => i.name === name && !i.pack && i.unit === unit && i.rate === rate);
       if (existing) {
         existing.qty = Number((existing.qty + qty).toFixed(3));
-        existing.noRate = existing.noRate || noRate;
-      } else billItems.push({ name, qty, unit, rate, noRate });
+      } else billItems.push({ name, qty, unit, rate });
       renderItems();
     }
 
@@ -360,14 +311,13 @@
         const amt = calcAmount(item.qty, item.unit, item.rate);
         grandTotal += Math.round(amt);
         const card = document.createElement('div');
-        card.className = item.noRate ? 'item-card no-rate' : 'item-card';
+        card.className = 'item-card';
         card.innerHTML = `
           <div class="item-info">
             <div class="item-num">${index + 1}</div>
             <div>
-              <div class="item-name">${item.name}</div>
-              <div class="item-details">${item.qty} ${item.unit} × ₹${item.rate}</div>
-              ${item.noRate ? '<div class="warn-text">⚠️ ரேட் சொல்லவில்லை. ✎ தொட்டுச் சரிபார்க்கவும்</div>' : ''}
+              <div class="item-name">${fullName(item)}</div>
+              <div class="item-details">${item.qty} ${item.unit} × ₹${+item.rate.toFixed(2)}</div>
             </div>
           </div>
           <div class="item-actions">
@@ -387,41 +337,134 @@
     function removeItem(index) { billItems.splice(index, 1); renderItems(); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 
-    function openItemModal(index) {
-      editingIdx = index;
-      if (index >= 0) {
-        const it = billItems[index];
-        document.getElementById('itemModalTitle').textContent = 'பொருள் திருத்தம்';
-        document.getElementById('mName').value = it.name;
-        document.getElementById('mQty').value = it.qty;
-        document.getElementById('mUnit').value = it.unit;
-        document.getElementById('mRate').value = it.rate;
-      } else {
-        document.getElementById('itemModalTitle').textContent = 'புதிய பொருள் சேர்';
-        document.getElementById('mName').value = '';
-        document.getElementById('mQty').value = 1;
-        document.getElementById('mUnit').value = 'kg';
-        document.getElementById('mRate').value = '';
+    const $ = id => document.getElementById(id);
+    const num = id => parseFloat($(id).value) || 0;
+    const fullName = it => it.pack ? `${it.name} (${it.pack})` : it.name;
+
+    let catalogIdx = null; // null = bill item, -1 = new quick item
+
+    // hide the fields that a quick list entry does not need
+    function setFormMode(forList) {
+      const hide = [$('packBtn'), $('packField'), $('mQty').closest('.f'), $('mAmt').closest('.f'), $('mSave').closest('.check')];
+      hide.forEach(el => el.style.display = forList ? 'none' : '');
+      $('mDelete').style.display = forList && catalogIdx >= 0 ? 'block' : 'none';
+    }
+
+    function openCatalogForm(idx) {
+      openItemModal(-1);
+      catalogIdx = idx;
+      const c = catalog[idx];
+      $('itemModalTitle').textContent = c ? 'Edit Item' : 'Add New Item';
+      if (c) {
+        $('mName').value = c.name;
+        $('mUnit').value = c.unit;
+        $('mRate').value = c.rate;
       }
+      setFormMode(true);
+      checkForm();
+    }
+
+    function saveCatalogForm() {
+      const name = $('mName').value.trim();
+      const entry = { name, rate: num('mRate'), unit: $('mUnit').value };
+      const same = catalog.findIndex(c => c.name === name);
+      const at = catalogIdx >= 0 ? catalogIdx : same;
+      if (at >= 0 && same >= 0 && same !== at) { alert('இந்தப் பெயர் ஏற்கனவே உள்ளது'); return; }
+      if (at >= 0) Object.assign(catalog[at], entry);
+      else catalog.push({ id: name.toLowerCase(), aliases: [name.toLowerCase()], ...entry });
+      finishCatalog();
+    }
+
+    function deleteCatalog() {
+      if (!confirm(`${catalog[catalogIdx].name} நீக்கவா?`)) return;
+      catalog.splice(catalogIdx, 1);
+      finishCatalog();
+    }
+
+    function finishCatalog() {
+      saveCatalog();
+      renderSaved();
+      closeModal('itemModal');
+    }
+
+    function openItemModal(index) {
+      catalogIdx = null;
+      editingIdx = index;
+      const it = index >= 0 ? billItems[index] : null;
+      $('itemModalTitle').textContent = it ? 'Edit Item' : 'Add New Item';
+      $('mName').value = it ? it.name : '';
+      $('mPack').value = it?.pack || '';
+      $('packField').style.display = it?.pack ? 'block' : 'none';
+      $('packBtn').style.display = it?.pack ? 'none' : 'inline-block';
+      $('mQty').value = it ? it.qty : '';
+      $('mUnit').value = it ? it.unit : 'kg';
+      $('mRate').value = it ? it.rate : '';
+      $('mUseMrp').checked = false;
+      $('mMrp').value = $('mOff').value = '';
+      $('mSave').checked = false;
+      setFormMode(false);
+      $('packField').style.display = it?.pack ? 'block' : 'none';
+      $('packBtn').style.display = it?.pack ? 'none' : 'inline-block';
+      toggleMrp();
       calcAmt();
-      document.getElementById('itemModal').classList.add('active');
+      $('itemModal').classList.add('active');
+    }
+
+    function showPack() {
+      $('packField').style.display = 'block';
+      $('packBtn').style.display = 'none';
+    }
+
+    function toggleMrp() {
+      $('mrpFields').style.display = $('mUseMrp').checked ? 'grid' : 'none';
+    }
+
+    function applyMrp() {
+      const off = Math.min(100, Math.max(0, num('mOff')));
+      $('mRate').value = num('mMrp') ? +(num('mMrp') * (1 - off / 100)).toFixed(2) : '';
+      calcAmt();
     }
 
     function calcAmt() {
-      const q = parseFloat(document.getElementById('mQty').value) || 0;
-      const r = parseFloat(document.getElementById('mRate').value) || 0;
-      const u = document.getElementById('mUnit').value;
-      document.getElementById('mAmt').value = Math.round(calcAmount(q, u, r));
+      const amt = calcAmount(num('mQty') || 1, $('mUnit').value, num('mRate'));
+      $('mAmt').value = $('mRate').value === '' ? '' : Math.round(amt);
+      checkForm();
+    }
+
+    // typing the amount works out the rate
+    function fromAmount() {
+      const per = calcAmount(num('mQty') || 1, $('mUnit').value, 1);
+      $('mRate').value = $('mAmt').value === '' ? '' : +(num('mAmt') / per).toFixed(4);
+      checkForm();
+    }
+
+    function checkForm() {
+      const price = catalogIdx === null ? 'mAmt' : 'mRate';
+      $('mOk').disabled = !$('mName').value.trim() || $(price).value === '' || num(price) < 0;
+      $('mSave').disabled = !(num('mRate') > 0);
+      if ($('mSave').disabled) $('mSave').checked = false;
+      $('saveHint').textContent = $('mSave').disabled ? 'Enter a rate to save it' : 'விரைவுப் பட்டியலில் சேரும்';
     }
 
     function saveItem() {
-      const name = document.getElementById('mName').value.trim();
-      const qty = parseFloat(document.getElementById('mQty').value) || 0;
-      const rate = parseFloat(document.getElementById('mRate').value) || 0;
-      const unit = document.getElementById('mUnit').value;
-      if (!name || qty <= 0 || rate < 0) return;
-      if (editingIdx >= 0) billItems[editingIdx] = { name, qty, unit, rate };
-      else addOrUpdateItem(name, qty, unit, rate);
+      if ($('mOk').disabled) return;
+      if (catalogIdx !== null) return saveCatalogForm();
+      const name = $('mName').value.trim();
+      const pack = $('mPack').value.trim();
+      const qty = num('mQty') || 1;
+      const rate = num('mRate');
+      const unit = $('mUnit').value;
+      if ($('mOk').disabled || qty <= 0 || rate < 0) return;
+      const item = { name, pack, qty, unit, rate };
+      if (editingIdx >= 0) billItems[editingIdx] = item;
+      else billItems.push(item);
+      if ($('mSave').checked) {
+        const old = catalog.find(c => c.name === name);
+        if (old) Object.assign(old, { rate, unit });
+        else catalog.push({ id: name.toLowerCase(), name, aliases: [name.toLowerCase()], rate, unit });
+        saveCatalog();
+        renderSaved();
+      }
       renderItems();
       closeModal('itemModal');
     }
@@ -442,198 +485,11 @@
       closeModal('shopModal');
     }
 
-    // --- VOICE RECORDING (PAUSE / RESUME / STOP, NO REPEAT) ---
-    function commitSpeech() {
-      finalChunks.push(...sessionFinals);
-      if (interimText) finalChunks.push(interimText);
-      sessionFinals = [];
-      interimText = '';
-    }
-
-    function startRecognizer() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const rec = new SR();
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.lang = 'ta-IN';
-
-      rec.onresult = (event) => {
-        if (rec !== recognition) return;
-        const finals = [];
-        let interim = '';
-        for (let i = 0; i < event.results.length; i++) {
-          const txt = event.results[i][0].transcript.trim();
-          if (!txt) continue;
-          if (!event.results[i].isFinal) { interim = txt; continue; }
-          // Android Chrome repeats the earlier words in each new result
-          const prev = finals[finals.length - 1];
-          if (prev && txt.startsWith(prev)) finals[finals.length - 1] = txt;
-          else finals.push(txt);
-        }
-        sessionFinals = finals;
-        interimText = interim;
-        document.getElementById('liveTranscriptDisplay').textContent =
-          [...finalChunks, ...finals, interim].filter(Boolean).join(' ') || 'Listening...';
-      };
-
-      rec.onend = () => {
-        if (rec !== recognition || !isRecording || isPaused) return;
-        commitSpeech();
-        startRecognizer();
-      };
-      recognition = rec;
-      try { rec.start(); } catch (_) {}
-    }
-
-    function stopRecognizer() {
-      commitSpeech();
-      const rec = recognition;
-      recognition = null;
-      if (rec) { try { rec.abort(); } catch (_) {} }
-    }
-
-    let seconds = 0, timerId = null;
-    function showTime() {
-      document.getElementById('recTimer').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} / 5:00`;
-    }
-    document.getElementById('wave').innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="animation-delay:-${(i * 7 % 10) / 10}s"></i>`).join('');
-
-    function startVoiceSession() {
-      if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) {
-        alert('இந்த பிரவுசரில் Voice Dictation ஆதரிக்கப்படவில்லை.');
-        return;
-      }
-      finalChunks = [];
-      interimText = '';
-      sessionFinals = [];
-      isRecording = true;
-      isPaused = false;
-      document.getElementById('liveTranscriptDisplay').textContent = 'Listening...';
-      document.getElementById('recordingStatus').textContent = 'Recording';
-      document.getElementById('pauseBtn').textContent = 'Pause';
-      document.getElementById('voiceControlOverlay').classList.add('active');
-
-      startRecognizer();
-      seconds = 0;
-      showTime();
-      clearInterval(timerId);
-      document.getElementById('voiceControlOverlay').classList.remove('paused');
-      document.getElementById('listenTitle').textContent = "I'm Listening...";
-      timerId = setInterval(() => {
-        if (isPaused) return;
-        seconds++;
-        showTime();
-        if (seconds >= 300) stopVoiceSession();
-      }, 1000);
-    }
-
-    function togglePause() {
-      if (!isRecording) return;
-      isPaused = !isPaused;
-      document.getElementById('voiceControlOverlay').classList.toggle('paused', isPaused);
-      document.getElementById('listenTitle').textContent = isPaused ? 'Recording Paused' : "I'm Listening...";
-      const btn = document.getElementById('pauseBtn');
-      const status = document.getElementById('recordingStatus');
-      if (isPaused) {
-        btn.textContent = 'Resume';
-        status.textContent = 'Paused';
-        stopRecognizer();
-      } else {
-        btn.textContent = 'Pause';
-        status.textContent = 'Recording';
-        startRecognizer();
-      }
-    }
-
-    function stopVoiceSession() {
-      isRecording = false;
-      isPaused = false;
-      clearInterval(timerId);
-      stopRecognizer();
-      document.getElementById('voiceControlOverlay').classList.remove('active');
-      const combined = finalChunks.join(' ').trim();
-      if (!combined) return;
-      const busy = document.getElementById('processing');
-      busy.classList.add('active');
-      setTimeout(() => {
-        parseOrderByOrder(combined);
-        busy.classList.remove('active');
-      }, 700);
-    }
-
-    // --- ORDER-BY-ORDER PARSER: Veg -> Qty (கால்/அரை/முக்கால்) -> Rate ---
-    function parseOrderByOrder(rawText) {
-      let t = rawText.toLowerCase()
-        .replace(/ஒரு(?=\s*(கிலோ|kg))/g, ' 1 ')
-        .replace(/ஒன்றரை/g, ' 1.5 kg ')
-        .replace(/ரெண்டரை/g, ' 2.5 kg ')
-        .replace(/முக்கால்/g, ' 0.75 kg ')
-        .replace(/அரை/g, ' 0.5 kg ')
-        .replace(/கால்/g, ' 0.25 kg ')
-        .replace(/(?<![\p{L}\p{M}])(ஒன்று|ஒன்னு|one)(?![\p{L}\p{M}])/gu, ' 1 ')
-        .replace(/(?<![\p{L}\p{M}])(ரெண்டு|இரண்டு|two)(?![\p{L}\p{M}])/gu, ' 2 ')
-        .replace(/(?<![\p{L}\p{M}])(மூன்று|மூணு|three)(?![\p{L}\p{M}])/gu, ' 3 ')
-        .replace(/(?<![\p{L}\p{M}])(நான்கு|நாலு|four)(?![\p{L}\p{M}])/gu, ' 4 ')
-        .replace(/(?<![\p{L}\p{M}])(ஐந்து|அஞ்சு|five)(?![\p{L}\p{M}])/gu, ' 5 ')
-        .replace(/கிலோஸ்|கிலோ/g, ' kg ')
-        .replace(/கிராம்ஸ்|கிராம்/g, ' g ')
-        .replace(/எண்ணம்|பீஸ்/g, ' pcs ');
-
-      const matches = [];
-      catalog.forEach(item => {
-        const names = [...item.aliases, item.name.toLowerCase()];
-        names.forEach(name => {
-          let pos = t.indexOf(name);
-          while (pos !== -1) {
-            matches.push({ index: pos, length: name.length, item });
-            pos = t.indexOf(name, pos + name.length);
-          }
-        });
-      });
-
-      matches.sort((a, b) => a.index - b.index || b.length - a.length);
-      let lastEnd = 0;
-      const deduped = matches.filter(m => {
-        if (m.index < lastEnd) return false;
-        lastEnd = m.index + m.length;
-        return true;
-      });
-
-      deduped.forEach((m, i) => {
-        const start = m.index + m.length;
-        const end = i + 1 < deduped.length ? deduped[i + 1].index : t.length;
-        const seg = t.slice(start, end);
-
-        let qty = m.item.unit === 'pcs' ? 2 : 1;
-        let unit = m.item.unit;
-        let rate = m.item.rate;
-        let rateSpoken = false;
-
-        // A spoken rate ("ரேட் 60" / "60 ரூபாய்") is taken first
-        let rest = seg;
-        const said = seg.match(/(?:ரேட்|rate|₹)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:ரூபாய்|rupees|ரூ)/);
-        if (said) {
-          rate = parseFloat(said[1] || said[2]);
-          rateSpoken = true;
-          rest = seg.replace(said[0], ' ');
-        }
-        const qtyMatch = rest.match(/(\d+(?:\.\d+)?)\s*(kg|g|pcs)?/);
-        if (qtyMatch) {
-          qty = parseFloat(qtyMatch[1]);
-          if (qtyMatch[2]) unit = qtyMatch[2];
-          const next = rest.slice(qtyMatch.index + qtyMatch[0].length).match(/\d+(?:\.\d+)?/);
-          if (!said && next) { rate = parseFloat(next[0]); rateSpoken = true; }
-        }
-        addOrUpdateItem(m.item.name, qty, unit, rate, !rateSpoken);
-      });
-    }
-
     function generateBillView() {
       if (billItems.length === 0) {
         alert('பட்டியலில் பொருட்கள் இல்லை!');
         return;
       }
-      if (billItems.some(i => i.noRate) && !confirm('சில பொருட்களுக்கு ரேட் சொல்லவில்லை. சேமித்த ரேட்டுடன் பில் போடவா?')) return;
       document.getElementById('rShopName').textContent = shop.name;
       document.getElementById('rAddr').textContent = shop.address;
       document.getElementById('rPhone').textContent = `Ph: ${shop.phone}`;
@@ -650,7 +506,7 @@
         total += Math.round(amt);
         const row = document.createElement('div');
         row.className = 'r-item';
-        row.innerHTML = `<strong>${idx + 1}. ${item.name}</strong><div class="r-row"><span>${item.qty} ${item.unit}</span><strong>${Math.round(amt)}</strong></div>`;
+        row.innerHTML = `<strong>${idx + 1}. ${fullName(item)}</strong><div class="r-row"><span>${item.qty} ${item.unit}</span><strong>${Math.round(amt)}</strong></div>`;
         container.appendChild(row);
       });
 
@@ -663,7 +519,7 @@
       const rows = billItems.map((it, i) => {
         const amt = Math.round(calcAmount(it.qty, it.unit, it.rate));
         total += amt;
-        return `${i + 1}. ${it.name} ${it.qty}${it.unit} - ₹${amt}`;
+        return `${i + 1}. ${fullName(it)} ${it.qty}${it.unit} - ₹${amt}`;
       });
       const text = [shop.name, `Bill #${String(billSeq).padStart(3, '0')}`, ...(customer ? [`பெயர்: ${customer}`] : []), ...rows, `TOTAL: ₹${total}`].join('\n');
       try {
@@ -774,8 +630,8 @@
       billItems.forEach((it, i) => {
         const amt = Math.round(calcAmount(it.qty, it.unit, it.rate));
         total += amt;
-        add(`${i + 1}. ${it.name}`);
-        add(`   ${it.qty}${it.unit} × ₹${it.rate}`, 22, 'left', `₹${amt}`);
+        add(`${i + 1}. ${fullName(it)}`);
+        add(`   ${it.qty}${it.unit} × ₹${+it.rate.toFixed(2)}`, 22, 'left', `₹${amt}`);
       });
       dash();
       add('TOTAL', 30, 'left', `₹${total}`);
