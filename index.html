@@ -697,8 +697,20 @@
       return new Uint8Array(out);
     }
 
+    function afterPrint() {
+      if (!confirm('பில் print ஆனதா? புதிய பில் தொடங்கவா?')) return;
+      nextBill();
+      showBill();
+      closeReceipt();
+    }
+
+    function browserPrint() {
+      window.addEventListener('afterprint', afterPrint, { once: true });
+      window.print();
+    }
+
     async function printReceipt() {
-      if (!navigator.bluetooth) { window.print(); return; }
+      if (!navigator.bluetooth) { browserPrint(); return; }
       try {
         if (!bluetoothDevice) {
           bluetoothDevice = await navigator.bluetooth.requestDevice({
@@ -712,9 +724,10 @@
         for (let i = 0; i < data.length; i += 100) {
           await characteristic.writeValue(data.slice(i, i + 100));
         }
+        afterPrint();
       } catch (_) {
         bluetoothDevice = null;
-        window.print();
+        browserPrint();
       }
     }
 
