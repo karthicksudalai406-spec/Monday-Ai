@@ -50,7 +50,7 @@
       position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%);
       background: var(--primary); color: #fff; border: none; padding: 12px 24px;
       border-radius: 30px; font-weight: 700; font-size: 15px;
-      box-shadow: 0 4px 12px rgba(29, 99, 220, 0.35);
+      box-shadow: 0 4px 12px rgba(29, 99, 220, 0.35); white-space: nowrap;
       display: flex; align-items: center; gap: 8px; cursor: pointer; z-index: 30;
     }
 
@@ -92,6 +92,31 @@
       #printableArea, #printableArea * { visibility: visible; }
       #printableArea { position: fixed; left: 0; top: 0; width: 100%; margin: 0; box-shadow: none; }
     }
+
+    .control-overlay { background: linear-gradient(#c3d8fc, #2a69d4 90%); justify-content: space-between; padding: 40px 20px; }
+    .listen-title { font-size: 20px; font-weight: 700; }
+    .wave { display: flex; gap: 4px; align-items: center; height: 40px; }
+    .wave i { width: 4px; height: 8px; background: #fff; border-radius: 2px; animation: wave .8s ease-in-out infinite alternate; }
+    @keyframes wave { to { height: 34px; } }
+    .paused .wave i { animation-play-state: paused; }
+    .status-badge { margin: 0; font-size: 18px; padding: 10px 24px; }
+    .timer { font-size: 18px; font-weight: 700; }
+    .live-transcript { background: rgba(0,0,0,0.18); max-height: 30vh; overflow-y: auto; margin: 0; }
+    .controls { background: #fff; border-radius: 40px; padding: 8px; flex-wrap: nowrap; }
+    .ctrl-btn { background: #eff6ff; color: var(--primary); min-width: 110px; }
+    .processing { position: fixed; inset: 0; background: #fff; z-index: 105; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 20px; color: var(--primary); font-weight: 700; }
+    .processing.active { display: flex; }
+    .bar { width: 80%; max-width: 400px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+    .bar i { display: block; width: 50%; height: 100%; background: var(--primary); animation: slide 1s linear infinite; }
+    @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(200%); } }
+    .r-item { border-bottom: 1px dashed #999; padding: 4px 0; font-size: 14px; }
+    .r-item .r-row { margin: 2px 0; padding-left: 16px; }
+    .no-rate { border-color: var(--danger); background: #fef2f2; }
+    .warn-text { color: var(--danger); font-size: 12px; font-weight: 700; }
+    .customer { display: flex; gap: 6px; padding: 12px 16px 0; }
+    .customer .input { flex: 1; min-width: 0; padding: 8px 10px; font-size: 14px; }
+    .customer button { white-space: nowrap; }
+    .held-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -113,6 +138,12 @@
         <button class="icon-btn" style="font-size:13px;color:var(--primary);font-weight:700;" onclick="addNewCatalogVeg()">+ Veg</button>
       </div>
       <div class="chips-wrap" id="quickChips"></div>
+    </div>
+
+    <div class="customer">
+      <input class="input" id="custName" placeholder="வாடிக்கையாளர் பெயர் (விருப்பம்)" oninput="saveCustomer()" />
+      <button class="add-btn" onclick="holdBill()">Hold</button>
+      <button class="add-btn" onclick="openHeld()">Held (<span id="heldCount">0</span>)</button>
     </div>
 
     <div class="section-head">
@@ -137,14 +168,17 @@
 
   <!-- Voice Control Overlay -->
   <div class="control-overlay" id="voiceControlOverlay">
-    <div class="status-badge" id="recordingStatus">🔴 Recording...</div>
+    <div class="listen-title" id="listenTitle">I'm Listening...</div>
+    <div class="wave" id="wave"></div>
+    <div class="status-badge" id="recordingStatus">Recording</div>
+    <div class="timer" id="recTimer">0:00 / 5:00</div>
     <div class="live-transcript" id="liveTranscriptDisplay">காய்கறி → அளவு → ரேட் எனப் பேசுங்கள்...</div>
     <div class="controls">
-      <button class="ctrl-btn btn-pause" id="pauseBtn" onclick="togglePause()">Pause</button>
-      <button class="ctrl-btn btn-stop" onclick="stopVoiceSession(false)">Stop</button>
+      <button class="ctrl-btn" id="pauseBtn" onclick="togglePause()">Pause</button>
+      <button class="ctrl-btn" onclick="stopVoiceSession()">Stop</button>
     </div>
-    <button class="ctrl-btn btn-finish" onclick="stopVoiceSession(true)">Stop & Generate Bill</button>
   </div>
+  <div class="processing" id="processing">Processing.....<div class="bar"><i></i></div></div>
 
   <!-- Item Add/Edit Modal -->
   <div class="backdrop" id="itemModal">
@@ -163,6 +197,14 @@
         <button class="add-btn" style="flex:1; border-color:#cbd5e1;" onclick="closeModal('itemModal')">Cancel</button>
         <button class="add-btn" style="flex:1; background:var(--primary); color:#fff;" onclick="saveItem()">Save</button>
       </div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="heldModal">
+    <div class="sheet">
+      <h3 style="margin-bottom: 14px;">Hold செய்த பில்கள்</h3>
+      <div id="heldList"></div>
+      <button class="add-btn" onclick="closeModal('heldModal')">Close</button>
     </div>
   </div>
 
@@ -187,6 +229,7 @@
       <div class="bill-title">Generate Bill</div>
       <button class="add-btn" style="background:var(--success); color:#fff; border-color:var(--success);" onclick="printReceipt()">🖨️ Print</button>
     </div>
+    <button class="add-btn" style="margin:12px auto 0;" onclick="shareBill()">Share Bill</button>
     <div class="receipt-paper" id="printableArea">
       <div class="r-center">
         <h2 id="rShopName">MSP Vegetables</h2>
@@ -196,6 +239,8 @@
       <div class="r-dash"></div>
       <div class="r-row"><span>Bill No: <span id="rBillNo">001</span></span><span id="rDate"></span></div>
       <div class="r-dash"></div>
+      <div class="r-row" id="rCustomer"></div>
+      <div class="r-row"><strong>Item Details</strong><strong>Amount</strong></div>
       <div id="rItemsList"></div>
       <div class="r-dash"></div>
       <div class="r-row" style="font-size: 16px; font-weight:800;"><span>GRAND TOTAL</span><span id="rGrandTotal">₹0</span></div>
@@ -210,20 +255,33 @@
       { id: 'onion', name: 'வெங்காயம்', aliases: ['onion', 'vengayam', 'வெங்காயம்'], rate: 40, unit: 'kg' },
       { id: 'potato', name: 'உருளைக்கிழங்கு', aliases: ['potato', 'urulai', 'உருளைக்கிழங்கு'], rate: 35, unit: 'kg' },
       { id: 'carrot', name: 'கேரட்', aliases: ['carrot', 'கேரட்'], rate: 60, unit: 'kg' },
-      { id: 'brinjal', name: 'கத்திரிக்காய்', aliases: ['brinjal', 'kathirikai', 'கத்திரிக்காய்'], rate: 45, unit: 'kg' },
-      { id: 'lemon', name: 'எலுமிச்சை', aliases: ['lemon', 'elumichai', 'எலுமிச்சை'], rate: 5, unit: 'pcs' }
+      { id: 'brinjal', name: 'கத்திரிக்காய்', aliases: ['brinjal', 'kathirikai', 'கத்திரிக்காய்', 'கத்தரிக்காய்'], rate: 45, unit: 'kg' },
+      { id: 'lemon', name: 'எலுமிச்சை', aliases: ['lemon', 'elumichai', 'எலுமிச்சை'], rate: 5, unit: 'pcs' },
+      { id: 'shallot', name: 'சின்ன வெங்காயம்', aliases: ['small onion', 'chinna vengayam', 'சின்ன வெங்காயம்'], rate: 40, unit: 'kg' },
+      { id: 'yam', name: 'சேனைக்கிழங்கு', aliases: ['yam', 'சேனைக்கிழங்கு', 'சேனை கிழங்கு'], rate: 60, unit: 'kg' },
+      { id: 'okra', name: 'வெண்டைக்காய்', aliases: ['okra', 'vendakkai', 'வெண்டைக்காய்'], rate: 40, unit: 'kg' },
+      { id: 'cabbage', name: 'முட்டைக்கோஸ்', aliases: ['cabbage', 'முட்டைக்கோஸ்', 'முட்டை கோஸ்'], rate: 60, unit: 'kg' }
     ];
 
     let catalog = JSON.parse(localStorage.getItem('msp_catalog_v2') || 'null') || structuredClone(DEFAULT_CATALOG);
+    // add new default vegetables to a list already saved on this phone
+    DEFAULT_CATALOG.forEach(d => {
+      const have = catalog.find(c => c.id === d.id);
+      if (have) have.aliases = [...new Set([...have.aliases, ...d.aliases])];
+      else if (!catalog.some(c => c.name === d.name)) catalog.push(structuredClone(d));
+    });
     let shop = JSON.parse(localStorage.getItem('msp_shop_v2') || 'null') || {
       name: 'MSP Vegetables',
       address: 'சங்கரன்கோவில் மெயின் ரோடு',
       phone: '+91 85266 14415'
     };
 
-    let billItems = [];
+    let billItems = JSON.parse(localStorage.getItem('msp_items_v2') || '[]');
     let billSeq = Number(localStorage.getItem('msp_seq_v2') || 1);
     let editingIdx = -1;
+    let lastSeq = Math.max(billSeq, Number(localStorage.getItem('msp_last_v2') || 1));
+    let customer = localStorage.getItem('msp_customer_v2') || '';
+    let held = JSON.parse(localStorage.getItem('msp_held_v2') || '[]');
 
     // Voice state (deduped final chunks)
     let recognition = null;
@@ -231,6 +289,7 @@
     let isPaused = false;
     let finalChunks = [];
     let interimText = '';
+    let sessionFinals = [];
 
     const saveCatalog = () => localStorage.setItem('msp_catalog_v2', JSON.stringify(catalog));
     const calcAmount = (qty, unit, rate) => unit === 'g' ? (qty / 1000) * rate : qty * rate;
@@ -238,7 +297,7 @@
     function initApp() {
       updateHeader();
       renderChips();
-      renderItems();
+      showBill();
     }
 
     function updateHeader() {
@@ -283,10 +342,12 @@
       renderChips();
     }
 
-    function addOrUpdateItem(name, qty, unit, rate) {
+    function addOrUpdateItem(name, qty, unit, rate, noRate = false) {
       const existing = billItems.find(i => i.name === name && i.unit === unit && i.rate === rate);
-      if (existing) existing.qty = Number((existing.qty + qty).toFixed(3));
-      else billItems.push({ name, qty, unit, rate });
+      if (existing) {
+        existing.qty = Number((existing.qty + qty).toFixed(3));
+        existing.noRate = existing.noRate || noRate;
+      } else billItems.push({ name, qty, unit, rate, noRate });
       renderItems();
     }
 
@@ -297,15 +358,16 @@
 
       billItems.forEach((item, index) => {
         const amt = calcAmount(item.qty, item.unit, item.rate);
-        grandTotal += amt;
+        grandTotal += Math.round(amt);
         const card = document.createElement('div');
-        card.className = 'item-card';
+        card.className = item.noRate ? 'item-card no-rate' : 'item-card';
         card.innerHTML = `
           <div class="item-info">
             <div class="item-num">${index + 1}</div>
             <div>
               <div class="item-name">${item.name}</div>
               <div class="item-details">${item.qty} ${item.unit} × ₹${item.rate}</div>
+              ${item.noRate ? '<div class="warn-text">⚠️ ரேட் சொல்லவில்லை. ✎ தொட்டுச் சரிபார்க்கவும்</div>' : ''}
             </div>
           </div>
           <div class="item-actions">
@@ -317,6 +379,7 @@
         list.appendChild(card);
       });
 
+      localStorage.setItem('msp_items_v2', JSON.stringify(billItems));
       document.getElementById('itemsCount').textContent = billItems.length;
       document.getElementById('bottomTotal').textContent = `₹${Math.round(grandTotal)}`;
     }
@@ -380,38 +443,60 @@
     }
 
     // --- VOICE RECORDING (PAUSE / RESUME / STOP, NO REPEAT) ---
-    function createRecognizer() {
+    function commitSpeech() {
+      finalChunks.push(...sessionFinals);
+      if (interimText) finalChunks.push(interimText);
+      sessionFinals = [];
+      interimText = '';
+    }
+
+    function startRecognizer() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return null;
       const rec = new SR();
       rec.continuous = true;
       rec.interimResults = true;
       rec.lang = 'ta-IN';
 
       rec.onresult = (event) => {
-        if (isPaused) return;
-        let nextInterim = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (rec !== recognition) return;
+        const finals = [];
+        let interim = '';
+        for (let i = 0; i < event.results.length; i++) {
           const txt = event.results[i][0].transcript.trim();
           if (!txt) continue;
-          if (event.results[i].isFinal) {
-            if (finalChunks[finalChunks.length - 1] !== txt) finalChunks.push(txt);
-          } else {
-            nextInterim = txt;
-          }
+          if (!event.results[i].isFinal) { interim = txt; continue; }
+          // Android Chrome repeats the earlier words in each new result
+          const prev = finals[finals.length - 1];
+          if (prev && txt.startsWith(prev)) finals[finals.length - 1] = txt;
+          else finals.push(txt);
         }
-        interimText = nextInterim;
+        sessionFinals = finals;
+        interimText = interim;
         document.getElementById('liveTranscriptDisplay').textContent =
-          [...finalChunks, interimText].filter(Boolean).join(' ') || 'Listening...';
+          [...finalChunks, ...finals, interim].filter(Boolean).join(' ') || 'Listening...';
       };
 
       rec.onend = () => {
-        if (isRecording && !isPaused) {
-          try { rec.start(); } catch (_) {}
-        }
+        if (rec !== recognition || !isRecording || isPaused) return;
+        commitSpeech();
+        startRecognizer();
       };
-      return rec;
+      recognition = rec;
+      try { rec.start(); } catch (_) {}
     }
+
+    function stopRecognizer() {
+      commitSpeech();
+      const rec = recognition;
+      recognition = null;
+      if (rec) { try { rec.abort(); } catch (_) {} }
+    }
+
+    let seconds = 0, timerId = null;
+    function showTime() {
+      document.getElementById('recTimer').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} / 5:00`;
+    }
+    document.getElementById('wave').innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="animation-delay:-${(i * 7 % 10) / 10}s"></i>`).join('');
 
     function startVoiceSession() {
       if (!(window.SpeechRecognition || window.webkitSpeechRecognition)) {
@@ -420,65 +505,78 @@
       }
       finalChunks = [];
       interimText = '';
+      sessionFinals = [];
       isRecording = true;
       isPaused = false;
       document.getElementById('liveTranscriptDisplay').textContent = 'Listening...';
-      document.getElementById('recordingStatus').textContent = '🔴 Recording...';
+      document.getElementById('recordingStatus').textContent = 'Recording';
       document.getElementById('pauseBtn').textContent = 'Pause';
       document.getElementById('voiceControlOverlay').classList.add('active');
 
-      recognition = createRecognizer();
-      try { recognition.start(); } catch (_) {}
+      startRecognizer();
+      seconds = 0;
+      showTime();
+      clearInterval(timerId);
+      document.getElementById('voiceControlOverlay').classList.remove('paused');
+      document.getElementById('listenTitle').textContent = "I'm Listening...";
+      timerId = setInterval(() => {
+        if (isPaused) return;
+        seconds++;
+        showTime();
+        if (seconds >= 300) stopVoiceSession();
+      }, 1000);
     }
 
     function togglePause() {
       if (!isRecording) return;
       isPaused = !isPaused;
+      document.getElementById('voiceControlOverlay').classList.toggle('paused', isPaused);
+      document.getElementById('listenTitle').textContent = isPaused ? 'Recording Paused' : "I'm Listening...";
       const btn = document.getElementById('pauseBtn');
       const status = document.getElementById('recordingStatus');
       if (isPaused) {
         btn.textContent = 'Resume';
-        status.textContent = '⏸️ Paused';
-        if (recognition) { try { recognition.stop(); } catch (_) {} }
+        status.textContent = 'Paused';
+        stopRecognizer();
       } else {
         btn.textContent = 'Pause';
-        status.textContent = '🔴 Recording...';
-        recognition = createRecognizer();
-        try { recognition.start(); } catch (_) {}
+        status.textContent = 'Recording';
+        startRecognizer();
       }
     }
 
-    function stopVoiceSession(shouldGenerate = false) {
+    function stopVoiceSession() {
       isRecording = false;
       isPaused = false;
-      if (recognition) {
-        try { recognition.stop(); } catch (_) {}
-        recognition = null;
-      }
+      clearInterval(timerId);
+      stopRecognizer();
       document.getElementById('voiceControlOverlay').classList.remove('active');
-
-      const combined = [...finalChunks, interimText].filter(Boolean).join(' ').trim();
-      if (combined && combined !== 'Listening...') {
+      const combined = finalChunks.join(' ').trim();
+      if (!combined) return;
+      const busy = document.getElementById('processing');
+      busy.classList.add('active');
+      setTimeout(() => {
         parseOrderByOrder(combined);
-      }
-      if (shouldGenerate) generateBillView();
+        busy.classList.remove('active');
+      }, 700);
     }
 
     // --- ORDER-BY-ORDER PARSER: Veg -> Qty (கால்/அரை/முக்கால்) -> Rate ---
     function parseOrderByOrder(rawText) {
       let t = rawText.toLowerCase()
+        .replace(/ஒரு(?=\s*(கிலோ|kg))/g, ' 1 ')
         .replace(/ஒன்றரை/g, ' 1.5 kg ')
         .replace(/ரெண்டரை/g, ' 2.5 kg ')
         .replace(/முக்கால்/g, ' 0.75 kg ')
         .replace(/அரை/g, ' 0.5 kg ')
         .replace(/கால்/g, ' 0.25 kg ')
-        .replace(/\b(ஒன்று|ஒன்னு|one)\b/g, ' 1 ')
-        .replace(/\b(ரெண்டு|இரண்டு|two)\b/g, ' 2 ')
-        .replace(/\b(மூன்று|மூணு|three)\b/g, ' 3 ')
-        .replace(/\b(நான்கு|நாலு|four)\b/g, ' 4 ')
-        .replace(/\b(ஐந்து|அஞ்சு|five)\b/g, ' 5 ')
-        .replace(/கிலோ|கிலோஸ்/g, ' kg ')
-        .replace(/கிராம்|கிராம்ஸ்/g, ' g ')
+        .replace(/(?<![\p{L}\p{M}])(ஒன்று|ஒன்னு|one)(?![\p{L}\p{M}])/gu, ' 1 ')
+        .replace(/(?<![\p{L}\p{M}])(ரெண்டு|இரண்டு|two)(?![\p{L}\p{M}])/gu, ' 2 ')
+        .replace(/(?<![\p{L}\p{M}])(மூன்று|மூணு|three)(?![\p{L}\p{M}])/gu, ' 3 ')
+        .replace(/(?<![\p{L}\p{M}])(நான்கு|நாலு|four)(?![\p{L}\p{M}])/gu, ' 4 ')
+        .replace(/(?<![\p{L}\p{M}])(ஐந்து|அஞ்சு|five)(?![\p{L}\p{M}])/gu, ' 5 ')
+        .replace(/கிலோஸ்|கிலோ/g, ' kg ')
+        .replace(/கிராம்ஸ்|கிராம்/g, ' g ')
         .replace(/எண்ணம்|பீஸ்/g, ' pcs ');
 
       const matches = [];
@@ -493,8 +591,13 @@
         });
       });
 
-      matches.sort((a, b) => a.index - b.index);
-      const deduped = matches.filter((m, i) => i === 0 || m.index >= matches[i - 1].index + matches[i - 1].length);
+      matches.sort((a, b) => a.index - b.index || b.length - a.length);
+      let lastEnd = 0;
+      const deduped = matches.filter(m => {
+        if (m.index < lastEnd) return false;
+        lastEnd = m.index + m.length;
+        return true;
+      });
 
       deduped.forEach((m, i) => {
         const start = m.index + m.length;
@@ -504,16 +607,24 @@
         let qty = m.item.unit === 'pcs' ? 2 : 1;
         let unit = m.item.unit;
         let rate = m.item.rate;
+        let rateSpoken = false;
 
-        const qtyMatch = seg.match(/(\d+(?:\.\d+)?)\s*(kg|g|pcs)?/);
+        // A spoken rate ("ரேட் 60" / "60 ரூபாய்") is taken first
+        let rest = seg;
+        const said = seg.match(/(?:ரேட்|rate|₹)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:ரூபாய்|rupees|ரூ)/);
+        if (said) {
+          rate = parseFloat(said[1] || said[2]);
+          rateSpoken = true;
+          rest = seg.replace(said[0], ' ');
+        }
+        const qtyMatch = rest.match(/(\d+(?:\.\d+)?)\s*(kg|g|pcs)?/);
         if (qtyMatch) {
           qty = parseFloat(qtyMatch[1]);
           if (qtyMatch[2]) unit = qtyMatch[2];
-          const afterQty = seg.slice(qtyMatch.index + qtyMatch[0].length);
-          const rateMatch = afterQty.match(/(?:ரேட்|rate|ரூபாய்|₹)?\s*(\d+(?:\.\d+)?)/);
-          if (rateMatch) rate = parseFloat(rateMatch[1]);
+          const next = rest.slice(qtyMatch.index + qtyMatch[0].length).match(/\d+(?:\.\d+)?/);
+          if (!said && next) { rate = parseFloat(next[0]); rateSpoken = true; }
         }
-        addOrUpdateItem(m.item.name, qty, unit, rate);
+        addOrUpdateItem(m.item.name, qty, unit, rate, !rateSpoken);
       });
     }
 
@@ -522,22 +633,24 @@
         alert('பட்டியலில் பொருட்கள் இல்லை!');
         return;
       }
+      if (billItems.some(i => i.noRate) && !confirm('சில பொருட்களுக்கு ரேட் சொல்லவில்லை. சேமித்த ரேட்டுடன் பில் போடவா?')) return;
       document.getElementById('rShopName').textContent = shop.name;
       document.getElementById('rAddr').textContent = shop.address;
       document.getElementById('rPhone').textContent = `Ph: ${shop.phone}`;
       document.getElementById('rBillNo').textContent = String(billSeq).padStart(3, '0');
-      document.getElementById('rDate').textContent = new Date().toLocaleDateString('en-IN');
+      document.getElementById('rDate').textContent = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 
+      document.getElementById('rCustomer').textContent = customer ? `பெயர்: ${customer}` : '';
       const container = document.getElementById('rItemsList');
       container.innerHTML = '';
       let total = 0;
 
       billItems.forEach((item, idx) => {
         const amt = calcAmount(item.qty, item.unit, item.rate);
-        total += amt;
+        total += Math.round(amt);
         const row = document.createElement('div');
-        row.className = 'r-row';
-        row.innerHTML = `<span>${idx + 1}. ${item.name} (${item.qty}${item.unit} × ₹${item.rate})</span><span>₹${Math.round(amt)}</span>`;
+        row.className = 'r-item';
+        row.innerHTML = `<strong>${idx + 1}. ${item.name}</strong><div class="r-row"><span>${item.qty} ${item.unit}</span><strong>${Math.round(amt)}</strong></div>`;
         container.appendChild(row);
       });
 
@@ -545,23 +658,173 @@
       document.getElementById('receiptView').classList.add('active');
     }
 
+    async function shareBill() {
+      let total = 0;
+      const rows = billItems.map((it, i) => {
+        const amt = Math.round(calcAmount(it.qty, it.unit, it.rate));
+        total += amt;
+        return `${i + 1}. ${it.name} ${it.qty}${it.unit} - ₹${amt}`;
+      });
+      const text = [shop.name, `Bill #${String(billSeq).padStart(3, '0')}`, ...(customer ? [`பெயர்: ${customer}`] : []), ...rows, `TOTAL: ₹${total}`].join('\n');
+      try {
+        if (navigator.share) await navigator.share({ text });
+        else { await navigator.clipboard.writeText(text); alert('பில் copy ஆனது'); }
+      } catch (_) {}
+    }
+
     function closeReceipt() { document.getElementById('receiptView').classList.remove('active'); }
 
-    function startNewBill() {
-      billSeq++;
+    function saveCustomer() {
+      customer = document.getElementById('custName').value.trim();
+      localStorage.setItem('msp_customer_v2', customer);
+    }
+
+    function showBill() {
       localStorage.setItem('msp_seq_v2', String(billSeq));
-      billItems = [];
+      localStorage.setItem('msp_last_v2', String(lastSeq));
+      localStorage.setItem('msp_held_v2', JSON.stringify(held));
+      localStorage.setItem('msp_customer_v2', customer);
+      document.getElementById('custName').value = customer;
+      document.getElementById('heldCount').textContent = held.length;
       updateHeader();
       renderItems();
+    }
+
+    function nextBill() {
+      billSeq = ++lastSeq;
+      billItems = [];
+      customer = '';
+    }
+
+    function startNewBill() {
+      if (billItems.length) {
+        if (!confirm('புதிய பில் தொடங்கவா?')) return;
+        nextBill();
+      }
+      customer = '';
+      showBill();
       closeReceipt();
     }
 
+    function parkCurrent() {
+      held.push({ no: billSeq, customer, items: billItems });
+    }
+
+    function holdBill() {
+      if (!billItems.length) { alert('Hold செய்ய பொருட்கள் இல்லை!'); return; }
+      parkCurrent();
+      nextBill();
+      showBill();
+    }
+
+    function openHeld() {
+      const list = document.getElementById('heldList');
+      list.innerHTML = held.length ? '' : '<p style="margin-bottom:12px">Hold செய்த பில் இல்லை</p>';
+      held.forEach((bill, idx) => {
+        const total = bill.items.reduce((sum, it) => sum + Math.round(calcAmount(it.qty, it.unit, it.rate)), 0);
+        const row = document.createElement('div');
+        row.className = 'held-row';
+        const label = document.createElement('span');
+        label.textContent = `#${String(bill.no).padStart(3, '0')} ${bill.customer} • ${bill.items.length} பொருள் • ₹${total}`;
+        const btn = document.createElement('button');
+        btn.className = 'add-btn';
+        btn.textContent = 'எடு';
+        btn.onclick = () => {
+          held.splice(idx, 1);
+          if (billItems.length) parkCurrent();
+          billSeq = bill.no;
+          billItems = bill.items;
+          customer = bill.customer;
+          showBill();
+          closeModal('heldModal');
+        };
+        row.append(label, btn);
+        list.appendChild(row);
+      });
+      document.getElementById('heldModal').classList.add('active');
+    }
+
     let bluetoothDevice = null;
+
+    // Draw the receipt as a picture: thermal printers cannot print Tamil as text
+    function receiptCanvas() {
+      const W = 384, lines = [];
+      const probe = document.createElement('canvas').getContext('2d');
+      const add = (text, size = 22, align = 'left', right = '') => {
+        probe.font = `bold ${size}px sans-serif`;
+        const max = W - (right ? probe.measureText(right).width + 12 : 0);
+        let line = '';
+        for (const word of String(text).split(' ')) {
+          if (line && probe.measureText(line + ' ' + word).width > max) {
+            lines.push({ text: line, size, align, right: '' });
+            line = word;
+          } else line = line ? line + ' ' + word : word;
+        }
+        lines.push({ text: line, size, align, right });
+      };
+      const dash = () => add('-'.repeat(48), 20, 'center');
+      add(shop.name, 32, 'center');
+      add(shop.address, 22, 'center');
+      add(`Ph: ${shop.phone}`, 22, 'center');
+      dash();
+      add(`Bill No: ${String(billSeq).padStart(3, '0')}`, 22, 'left', new Date().toLocaleDateString('en-IN'));
+      if (customer) add(`பெயர்: ${customer}`);
+      dash();
+      let total = 0;
+      billItems.forEach((it, i) => {
+        const amt = Math.round(calcAmount(it.qty, it.unit, it.rate));
+        total += amt;
+        add(`${i + 1}. ${it.name}`);
+        add(`   ${it.qty}${it.unit} × ₹${it.rate}`, 22, 'left', `₹${amt}`);
+      });
+      dash();
+      add('TOTAL', 30, 'left', `₹${total}`);
+      dash();
+      add('நன்றி! மீண்டும் வருக!', 24, 'center');
+
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = lines.reduce((h, l) => h + Math.ceil(l.size * 1.5), 0);
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff';
+      x.fillRect(0, 0, W, c.height);
+      x.fillStyle = '#000';
+      x.textBaseline = 'middle';
+      let y = 0;
+      for (const l of lines) {
+        const h = Math.ceil(l.size * 1.5);
+        x.font = `bold ${l.size}px sans-serif`;
+        x.textAlign = l.align;
+        x.fillText(l.text, l.align === 'center' ? W / 2 : 0, y + h / 2);
+        if (l.right) { x.textAlign = 'right'; x.fillText(l.right, W, y + h / 2); }
+        y += h;
+      }
+      return c;
+    }
+
+    function escposBytes(canvas) {
+      const { width: w, height: h } = canvas;
+      const px = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const rowBytes = w / 8, out = [27, 64];
+      for (let top = 0; top < h; top += 128) {
+        const rows = Math.min(128, h - top);
+        out.push(29, 118, 48, 0, rowBytes, 0, rows, 0);
+        for (let y = top; y < top + rows; y++) {
+          for (let b = 0; b < rowBytes; b++) {
+            let byte = 0;
+            for (let bit = 0; bit < 8; bit++) {
+              if (px[(y * w + b * 8 + bit) * 4] < 160) byte |= 0x80 >> bit;
+            }
+            out.push(byte);
+          }
+        }
+      }
+      out.push(10, 10, 10);
+      return new Uint8Array(out);
+    }
+
     async function printReceipt() {
       if (!navigator.bluetooth) { window.print(); return; }
-      const encoder = new TextEncoder();
-      let total = 0;
-      billItems.forEach(it => total += Math.round(calcAmount(it.qty, it.unit, it.rate)));
       try {
         if (!bluetoothDevice) {
           bluetoothDevice = await navigator.bluetooth.requestDevice({
@@ -571,21 +834,12 @@
         const server = await bluetoothDevice.gatt.connect();
         const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
         const characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
-        const writeLine = async (text, size = 0) => {
-          await characteristic.writeValue(new Uint8Array([27, 33, size]));
-          await characteristic.writeValue(encoder.encode(text + '\n'));
-        };
-        await writeLine(shop.name, 32);
-        await writeLine(shop.phone, 0);
-        await writeLine('--------------------------------', 0);
-        for (const it of billItems) {
-          const amt = Math.round(calcAmount(it.qty, it.unit, it.rate));
-          await writeLine(`${it.name} ${it.qty}${it.unit} x${it.rate} = Rs.${amt}`, 0);
+        const data = escposBytes(receiptCanvas());
+        for (let i = 0; i < data.length; i += 100) {
+          await characteristic.writeValue(data.slice(i, i + 100));
         }
-        await writeLine('--------------------------------', 0);
-        await writeLine(`TOTAL: Rs.${total}`, 16);
-        await writeLine('\nThank You!\n\n', 0);
       } catch (_) {
+        bluetoothDevice = null;
         window.print();
       }
     }
