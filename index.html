@@ -273,8 +273,8 @@
         const chip = document.createElement('div');
         chip.className = 'veg-chip';
         const add = document.createElement('button');
-        add.textContent = `${c.name} ₹${+c.rate.toFixed(2)}/${c.unit}`;
-        add.onclick = () => addOrUpdateItem(c.name, c.unit === 'pcs' ? 2 : 1, c.unit, c.rate);
+        add.textContent = `${fullName(c)} ₹${+c.rate.toFixed(2)}/${c.unit}`;
+        add.onclick = () => addOrUpdateItem(c.name, c.qty || (c.unit === 'pcs' ? 2 : 1), c.unit, c.rate, c.pack || '');
         const edit = document.createElement('button');
         edit.className = 'veg-chip-edit';
         edit.textContent = '✎';
@@ -290,15 +290,17 @@
       if (c) {
         $('mRate').value = c.rate;
         $('mUnit').value = c.unit;
+        if (c.qty) $('mQty').value = c.qty;
+        if (c.pack) { $('mPack').value = c.pack; showPack(); }
         calcAmt();
       } else checkForm();
     }
 
-    function addOrUpdateItem(name, qty, unit, rate) {
-      const existing = billItems.find(i => i.name === name && !i.pack && i.unit === unit && i.rate === rate);
+    function addOrUpdateItem(name, qty, unit, rate, pack = '') {
+      const existing = billItems.find(i => i.name === name && (i.pack || '') === pack && i.unit === unit && i.rate === rate);
       if (existing) {
         existing.qty = Number((existing.qty + qty).toFixed(3));
-      } else billItems.push({ name, qty, unit, rate });
+      } else billItems.push({ name, pack, qty, unit, rate });
       renderItems();
     }
 
@@ -343,11 +345,9 @@
 
     let catalogIdx = null; // null = bill item, -1 = new quick item
 
-    // hide the fields that a quick list entry does not need
     function setFormMode(forList) {
-      const hide = [$('packBtn'), $('packField'), $('mQty').closest('.f'), $('mAmt').closest('.f'), $('mSave').closest('.check')];
-      hide.forEach(el => el.style.display = forList ? 'none' : '');
       $('mDelete').style.display = forList && catalogIdx >= 0 ? 'block' : 'none';
+      $('mSave').closest('.check').style.display = '';
     }
 
     function openCatalogForm(idx) {
@@ -359,14 +359,27 @@
         $('mName').value = c.name;
         $('mUnit').value = c.unit;
         $('mRate').value = c.rate;
+        $('mQty').value = c.qty || '';
+        $('mPack').value = c.pack || '';
+        $('packField').style.display = c.pack ? 'block' : 'none';
+        $('packBtn').style.display = c.pack ? 'none' : 'inline-block';
+        if (c.mrp) {
+          $('mUseMrp').checked = true;
+          $('mMrp').value = c.mrp;
+          $('mOff').value = c.off || '';
+          toggleMrp();
+        }
       }
       setFormMode(true);
-      checkForm();
+      calcAmt();
     }
 
     function saveCatalogForm() {
       const name = $('mName').value.trim();
-      const entry = { name, rate: num('mRate'), unit: $('mUnit').value };
+      const useMrp = $('mUseMrp').checked;
+      const entry = { name, rate: num('mRate'), unit: $('mUnit').value, pack: $('mPack').value.trim(), qty: num('mQty'),
+        mrp: useMrp ? num('mMrp') : 0, off: useMrp ? num('mOff') : 0 };
+      if (entry.qty < 0 || entry.rate < 0) return;
       const same = catalog.findIndex(c => c.name === name);
       const at = catalogIdx >= 0 ? catalogIdx : same;
       if (at >= 0 && same >= 0 && same !== at) { alert('இந்தப் பெயர் ஏற்கனவே உள்ளது'); return; }
@@ -441,6 +454,11 @@
     function checkForm() {
       const price = catalogIdx === null ? 'mAmt' : 'mRate';
       $('mOk').disabled = !$('mName').value.trim() || $(price).value === '' || num(price) < 0;
+      if (catalogIdx !== null) {
+        $('mSave').checked = $('mSave').disabled = true;
+        $('saveHint').textContent = 'விரைவுப் பட்டியலில் சேமிக்கப்படும்';
+        return;
+      }
       $('mSave').disabled = !(num('mRate') > 0);
       if ($('mSave').disabled) $('mSave').checked = false;
       $('saveHint').textContent = $('mSave').disabled ? 'Enter a rate to save it' : 'விரைவுப் பட்டியலில் சேரும்';
@@ -460,8 +478,8 @@
       else billItems.push(item);
       if ($('mSave').checked) {
         const old = catalog.find(c => c.name === name);
-        if (old) Object.assign(old, { rate, unit });
-        else catalog.push({ id: name.toLowerCase(), name, aliases: [name.toLowerCase()], rate, unit });
+        if (old) Object.assign(old, { rate, unit, pack });
+        else catalog.push({ id: name.toLowerCase(), name, aliases: [name.toLowerCase()], rate, unit, pack });
         saveCatalog();
         renderSaved();
       }
