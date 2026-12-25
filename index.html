@@ -19,7 +19,6 @@
     body { background: var(--bg); color: var(--text); min-height: 100vh; }
     .app-shell { max-width: 520px; margin: 0 auto; background: var(--bg); min-height: 100vh; position: relative; padding-bottom: 110px; }
 
-    /* Top Bar */
     .topbar {
       background: #fff; padding: 14px 16px; display: flex; align-items: center;
       justify-content: space-between; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
@@ -33,19 +32,16 @@
     .chip { border: 1px solid #cbd5e1; background: #fff; color: var(--primary); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .chip-blue { border: none; background: #eff6ff; color: var(--primary); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    /* Customer & Language Bar */
     .customer-bar {
       background: #fff; padding: 10px 16px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .link-btn { background: none; border: none; color: var(--primary); font-weight: 600; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 
-    /* Held Bills Strip */
     .held-strip { background: #fffbeb; border-bottom: 1px solid #fde68a; padding: 8px 16px; display: none; gap: 8px; overflow-x: auto; align-items: center; }
     .held-strip.active { display: flex; }
     .held-pill { flex: 0 0 auto; background: #fff; border: 1px solid #f59e0b; color: #92400e; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    /* Quick Rate Chips */
     .quick-rates { background: #fff; padding: 10px 16px; border-bottom: 1px solid var(--border); }
     .quick-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
     .chips-wrap { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
@@ -53,7 +49,6 @@
     .veg-chip-btn { background: none; border: none; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text); }
     .veg-chip-edit { background: none; border: none; font-size: 11px; cursor: pointer; color: var(--primary); padding: 0 2px; }
 
-    /* Items Section */
     .section-head { padding: 16px 16px 10px; display: flex; justify-content: space-between; align-items: center; }
     .section-head h3 { font-size: 16px; font-weight: 700; }
     .add-items-btn { border: 1.5px solid var(--primary); background: #fff; color: var(--primary); padding: 7px 14px; border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; }
@@ -64,62 +59,51 @@
     .item-num { width: 24px; height: 24px; border-radius: 6px; background: #e2e8f0; color: #475569; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
     .item-name { font-size: 16px; font-weight: 700; }
     .item-qty { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .item-right { display: flex; align-items: center; gap: 8px; }
+    .item-right { display: flex; align-items: center; gap: 6px; }
     .item-amt { font-size: 16px; font-weight: 700; min-width: 54px; text-align: right; }
     .item-action-btn { background: none; border: none; cursor: pointer; font-size: 15px; padding: 4px; border-radius: 6px; }
     .item-action-btn.remove { color: var(--danger); }
 
-    /* Bottom Sticky Bar */
     .bottom-bar {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 520px; background: #fff; border-top: 1px solid var(--border);
-      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 25;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; z-index: 25; gap: 8px;
     }
     .total-label { font-size: 12px; color: var(--muted); }
     .total-val { font-size: 20px; font-weight: 800; }
-    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 12px 18px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); padding: 11px 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .btn-bluetooth { background: var(--success); color: #fff; border: none; padding: 11px 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
-    .btn-bluetooth:disabled { background: #94a3b8; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; border: none; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); padding: 11px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-bluetooth { background: var(--success); color: #fff; border: none; padding: 11px 14px; border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
 
-    /* Modals & Sheets */
     .backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
     .backdrop.active { display: flex; }
     .sheet { background: #fff; width: 100%; max-width: 520px; border-radius: 22px 22px 0 0; padding: 20px 20px 28px; max-height: 90vh; overflow-y: auto; }
     .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .sheet-title { font-size: 20px; font-weight: 800; }
 
-    .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; padding: 4px; border-radius: 12px; margin-bottom: 14px; }
-    .seg-btn { border: none; background: transparent; padding: 10px; border-radius: 9px; font-weight: 700; font-size: 14px; color: var(--primary); cursor: pointer; }
-    .seg-btn.active { background: var(--primary); color: #fff; }
-
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     .input, .select { width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; outline: none; background: #fff; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
-    /* Voice Overlay Stage */
     .voice-overlay {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.85); z-index: 100;
-      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-color: #fff;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.9); z-index: 100;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; color: #fff;
     }
     .voice-overlay.active { display: flex; }
     .mic-glow {
-      width: 130px; height: 130px; border-radius: 50%; background: #3b82f6;
-      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 50px;
-      box-shadow: 0 0 30px rgba(59, 130, 246, 0.8); animation: pulse 1.5s infinite; cursor: pointer; margin-bottom: 24px;
+      width: 124px; height: 124px; border-radius: 50%; background: #2563eb;
+      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 48px;
+      box-shadow: 0 0 30px rgba(37, 99, 235, 0.8); animation: pulse 1.5s infinite; cursor: pointer; margin-bottom: 22px;
     }
-    @keyframes pulse { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 25px rgba(59, 130, 246, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); } }
-    .listening-text { font-size: 24px; font-weight: 700; color: #fff; text-align: center; margin-bottom: 16px; }
-    .live-transcript { width: 100%; max-width: 440px; background: rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; color: #e2e8f0; font-size: 18px; min-height: 80px; text-align: center; border: 1px solid rgba(255,255,255,0.2); }
+    @keyframes pulse { 0% { transform: scale(0.95); } 70% { transform: scale(1.04); } 100% { transform: scale(0.95); } }
+    .listening-text { font-size: 20px; font-weight: 700; text-align: center; margin-bottom: 14px; }
+    .live-transcript { width: 100%; max-width: 440px; background: rgba(255,255,255,0.1); border-radius: 12px; padding: 16px; color: #e2e8f0; font-size: 17px; min-height: 76px; text-align: center; border: 1px solid rgba(255,255,255,0.2); }
 
-    /* Subpages */
     .subpage { position: fixed; inset: 0; background: #f1f5f9; z-index: 60; display: none; flex-direction: column; overflow-y: auto; }
     .subpage.active { display: flex; }
     .detail-card { background: #fff; margin: 12px auto; width: calc(100% - 28px); max-width: 490px; border-radius: 14px; padding: 14px 16px; border: 1px solid var(--border); }
-    .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-top: 1px solid #f1f5f9; }
 
-    /* Receipt Paper */
     .receipt-paper { background: #fff; width: calc(100% - 28px); max-width: 420px; margin: 14px auto; padding: 20px 18px; font-family: 'Courier New', monospace; box-shadow: 0 4px 16px rgba(0,0,0,0.08); color: #111; }
     .receipt-center { text-align: center; line-height: 1.5; font-size: 13px; }
     .dash-line { border-top: 1px dashed #475569; margin: 10px 0; }
@@ -134,18 +118,17 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
     <div class="topbar">
       <div class="top-left">
         <button class="icon-btn" onclick="openShopDetails()">🏪</button>
         <div>
           <div class="bill-title" id="headerBillNo">Bill #001</div>
-          <div class="bill-sub">MSP Vegetables Billing</div>
+          <div class="bill-sub">MSP Vegetables</div>
         </div>
       </div>
       <div class="top-actions">
-        <button class="chip-blue" onclick="startNewUnlimitedBill()">+ New Bill</button>
-        <button class="chip" onclick="openQrModal()">UPI QR</button>
+        <button class="chip-blue" onclick="startNewUnlimitedBill()">+ New</button>
+        <button class="chip" onclick="openQrModal()">QR</button>
         <button class="icon-btn" onclick="openOptionsSheet()">•••</button>
       </div>
     </div>
@@ -156,115 +139,110 @@
       <button class="link-btn" onclick="promptCustomer()">👤+ <span id="customerLabel">Add customer</span></button>
     </div>
 
-    <!-- Quick Rate Chips -->
     <div class="quick-rates">
       <div class="quick-head">
-        <span>Quick Add / Rate List (Tap to add, ✎ to edit rate)</span>
-        <button class="link-btn" style="font-size:12px;" onclick="openNewRateModal()">+ Add Veg Rate</button>
+        <span>Quick Add / Rate List (Tap add, ✎ edit rate)</span>
+        <button class="link-btn" style="font-size:12px;" onclick="openNewRateModal()">+ Add Veg</button>
       </div>
       <div class="chips-wrap" id="quickChips"></div>
     </div>
 
-    <!-- Items List -->
     <div class="section-head">
       <h3>Items (<span id="itemsCount">0</span>)</h3>
-      <button class="add-items-btn" onclick="openAddItemSheet('manual')">+ Add Item</button>
+      <button class="add-items-btn" onclick="openAddItemSheet(-1)">+ Add Item</button>
     </div>
 
     <div class="items-list" id="itemsList"></div>
 
-    <!-- Bottom Sticky Bar -->
     <div class="bottom-bar">
       <div>
         <div class="total-label">Total Payable</div>
         <div class="total-val" id="bottomTotal">₹0</div>
       </div>
       <div style="display:flex;gap:8px;">
-        <button class="btn-primary" onclick="startContinuousVoiceBilling()" style="background:#2563eb;">🎤 Voice Billing</button>
-        <button class="btn-bluetooth" id="btnPrint" onclick="connectAndPrintBluetooth()" title="Connect & Print via Bluetooth">🖨️ Print</button>
+        <button class="btn-primary" onclick="startVoiceBilling()">🎤 Voice Bill</button>
+        <button class="btn-outline" onclick="openReceiptPage()">Generate Bill</button>
       </div>
     </div>
   </div>
 
-  <!-- Voice Recording Full Screen Overlay -->
   <div class="voice-overlay" id="voiceOverlay">
-    <div class="listening-text" id="voiceStatusText">Listening... Speak now</div>
-    <div class="mic-glow" onclick="stopVoiceBillingSession()">🎤</div>
-    <div class="live-transcript" id="liveTranscriptDisplay">Tap mic to stop & generate bill</div>
-    <p style="font-size:12px; color:#94a3b8; margin-top:20px;">Support speech in Tamil & English (e.g. Tomato 2 kg, 3 கிலோ வெங்காயம்)</p>
+    <div class="listening-text">காய்கறி → அளவு → ரேட் எனப் பேசுங்கள்</div>
+    <div class="mic-glow" onclick="stopVoiceBillingAndGenerate()">🎤</div>
+    <div class="live-transcript" id="liveTranscriptDisplay">Listening...</div>
+    <button class="btn-primary" style="margin-top:18px;" onclick="stopVoiceBillingAndGenerate()">Generate Bill</button>
   </div>
 
-  <!-- Add Item Manual Sheet -->
   <div class="backdrop" id="addItemBackdrop">
     <div class="sheet">
-      <div class="sheet-head"><div class="sheet-title">Add Item Manually</div><button class="icon-btn" onclick="closeModal('addItemBackdrop')">✕</button></div>
-      <div class="field"><label>Item Name *</label><input class="input" id="mName" oninput="autoFillManualRate()" /></div>
+      <div class="sheet-head"><div class="sheet-title" id="addItemTitle">Add / Edit Item</div><button class="icon-btn" onclick="closeModal('addItemBackdrop')">✕</button></div>
+      <div class="field"><label>Item Name</label><input class="input" id="mName" oninput="autoFillManualRate()" /></div>
       <div class="grid-2">
-        <div class="field"><label>Quantity</label><input class="input" type="number" id="mQty" value="1" step="0.1" oninput="calcManualAmount()" /></div>
+        <div class="field"><label>Quantity</label><input class="input" type="number" id="mQty" value="1" step="0.05" oninput="calcManualAmount()" /></div>
         <div class="field"><label>Unit</label><select class="select" id="mUnit" onchange="calcManualAmount()"><option value="kg">kg</option><option value="g">g</option><option value="pcs">pcs</option></select></div>
       </div>
       <div class="grid-2">
         <div class="field"><label>Rate (₹)</label><input class="input" type="number" id="mRate" oninput="calcManualAmount()" /></div>
-        <div class="field"><label>Amount (₹) *</label><input class="input" type="number" id="mAmount" /></div>
+        <div class="field"><label>Amount (₹)</label><input class="input" type="number" id="mAmount" /></div>
       </div>
-      <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0 16px;"><input type="checkbox" id="mSaveItem" checked /> Save rate in Quick Add List</label>
-      <div class="grid-2"><button class="btn-outline" onclick="closeModal('addItemBackdrop')">CANCEL</button><button class="btn-primary" onclick="saveManualItem()">ADD TO BILL</button></div>
+      <div class="grid-2">
+        <button class="btn-outline" onclick="closeModal('addItemBackdrop')">Cancel</button>
+        <button class="btn-primary" onclick="saveManualItem()">Save</button>
+      </div>
     </div>
   </div>
 
-  <!-- New Veg Rate Modal -->
   <div class="backdrop" id="newRateBackdrop">
     <div class="sheet">
-      <div class="sheet-head"><div class="sheet-title">Add Vegetable to Rate List</div><button class="icon-btn" onclick="closeModal('newRateBackdrop')">✕</button></div>
-      <div class="field"><label>English & Local Name *</label><input class="input" id="nrEn" placeholder="e.g. Tomato / தக்காளி" /></div>
+      <div class="sheet-head"><div class="sheet-title">Add Vegetable Rate</div><button class="icon-btn" onclick="closeModal('newRateBackdrop')">✕</button></div>
+      <div class="field"><label>Name</label><input class="input" id="nrEn" placeholder="Tomato / தக்காளி" /></div>
       <div class="grid-2">
-        <div class="field"><label>Rate (₹) *</label><input class="input" type="number" id="nrRate" placeholder="50" /></div>
+        <div class="field"><label>Rate (₹)</label><input class="input" type="number" id="nrRate" placeholder="50" /></div>
         <div class="field"><label>Unit</label><select class="select" id="nrUnit"><option value="kg">kg</option><option value="pcs">pcs</option></select></div>
       </div>
-      <div class="grid-2"><button class="btn-outline" onclick="closeModal('newRateBackdrop')">Cancel</button><button class="btn-primary" onclick="saveNewVegRate()">Save Rate</button></div>
+      <div class="grid-2">
+        <button class="btn-outline" onclick="closeModal('newRateBackdrop')">Cancel</button>
+        <button class="btn-primary" onclick="saveNewVegRate()">Save</button>
+      </div>
     </div>
   </div>
 
-  <!-- Options Modal -->
   <div class="backdrop" id="optionsBackdrop">
     <div class="sheet">
       <div class="sheet-head"><div class="sheet-title">Bill Options</div><button class="icon-btn" onclick="closeModal('optionsBackdrop')">✕</button></div>
-      <div class="opt-item" onclick="closeModal('optionsBackdrop'); startNewUnlimitedBill();" style="display:flex; align-items:center; gap:12px; padding:14px 0; color:var(--primary); font-weight:600; cursor:pointer; border-bottom:1px solid #f1f5f9;">➕ New Bill</div>
-      <div class="opt-item" onclick="closeModal('optionsBackdrop'); holdCurrentBill();" style="display:flex; align-items:center; gap:12px; padding:14px 0; color:var(--primary); font-weight:600; cursor:pointer; border-bottom:1px solid #f1f5f9;">⏳ Hold Bill</div>
-      <div class="opt-item" onclick="closeModal('optionsBackdrop'); deleteCurrentBill();" style="display:flex; align-items:center; gap:12px; padding:14px 0; color:var(--danger); font-weight:600; cursor:pointer;">🗑️ Delete Current Bill</div>
+      <div onclick="closeModal('optionsBackdrop'); startNewUnlimitedBill();" style="padding:14px 0;font-weight:700;color:var(--primary);cursor:pointer;">➕ New Bill</div>
+      <div onclick="closeModal('optionsBackdrop'); holdCurrentBill();" style="padding:14px 0;font-weight:700;color:var(--primary);cursor:pointer;">⏳ Hold Bill</div>
+      <div onclick="closeModal('optionsBackdrop'); deleteCurrentBill();" style="padding:14px 0;font-weight:700;color:var(--danger);cursor:pointer;">🗑️ Clear Current Bill</div>
     </div>
   </div>
 
-  <!-- QR Modal -->
   <div class="backdrop" id="qrBackdrop">
     <div class="sheet" style="text-align:center;">
-      <div class="sheet-head"><div class="sheet-title">Scan & Pay (UPI QR)</div><button class="icon-btn" onclick="closeModal('qrBackdrop')">✕</button></div>
+      <div class="sheet-head"><div class="sheet-title">UPI QR</div><button class="icon-btn" onclick="closeModal('qrBackdrop')">✕</button></div>
       <p style="font-weight:700;font-size:18px;" id="qrShopTitle"></p>
-      <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">Amount: <strong id="qrAmountText">₹0</strong></p>
+      <p style="color:var(--muted);margin-bottom:10px;">Amount: <strong id="qrAmountText">₹0</strong></p>
       <img id="qrImg" alt="UPI QR" style="width:210px;height:210px;border:1px solid #cbd5e1;border-radius:12px;padding:8px;" />
       <p style="font-size:12px;color:var(--muted);margin-top:8px;" id="qrUpiLabel"></p>
     </div>
   </div>
 
-  <!-- Shop Details Page -->
   <div class="subpage" id="shopDetailsPage">
     <div class="topbar">
       <div class="top-left"><button class="icon-btn" onclick="closeSubpage('shopDetailsPage')">←</button><div class="bill-title">Shop Details</div></div>
-      <button class="btn-primary" style="padding:8px 14px;font-size:13px;" onclick="saveShopDetails()">Save</button>
+      <button class="btn-primary" onclick="saveShopDetails()">Save</button>
     </div>
     <div class="detail-card">
       <div class="field"><label>Shop Name</label><input class="input" id="sdShopName" /></div>
       <div class="field"><label>Address</label><input class="input" id="sdAddress" /></div>
-      <div class="field"><label>Phone Number</label><input class="input" id="sdPhone" /></div>
+      <div class="field"><label>Phone</label><input class="input" id="sdPhone" /></div>
       <div class="field"><label>UPI ID</label><input class="input" id="sdUpiId" /></div>
     </div>
   </div>
 
-  <!-- Receipt Preview Page -->
   <div class="subpage" id="receiptPage">
     <div class="topbar">
-      <div class="top-left"><button class="icon-btn" onclick="closeSubpage('receiptPage')">←</button><div class="bill-title">Bill Preview</div></div>
-      <button class="btn-bluetooth" onclick="connectAndPrintBluetooth()">🖨️ Print Receipt</button>
+      <div class="top-left"><button class="icon-btn" onclick="closeSubpage('receiptPage')">←</button><div class="bill-title">Generate Bill</div></div>
+      <button class="btn-bluetooth" onclick="connectAndPrintBluetooth()">🖨️ Print</button>
     </div>
     <div class="receipt-paper" id="receiptPaper">
       <div class="receipt-center">
@@ -273,8 +251,6 @@
       </div>
       <div class="dash-line"></div>
       <div class="receipt-center" style="font-size:12px;"><div id="rBillNo"></div><div id="rDateTime"></div></div>
-      <div class="dash-line"></div>
-      <div class="r-row" style="font-weight:700;"><span>Item</span><span>Total</span></div>
       <div class="dash-line"></div>
       <div id="rItemsContainer"></div>
       <div class="dash-line"></div>
@@ -297,13 +273,14 @@
     let catalog = JSON.parse(localStorage.getItem('msp_catalog') || 'null') || structuredClone(DEFAULT_CATALOG);
     let shopInfo = JSON.parse(localStorage.getItem('msp_shop') || 'null') || {
       name: 'MSP Vegetables',
-      address: 'Sankarankovil Main Road',
+      address: 'சங்கரன்கோவில் மெயின் ரோடு',
       phone: '+91 85266 14415',
       upi: '8526614415@ybl'
     };
 
     let billCounter = Number(localStorage.getItem('msp_bill_seq') || '1');
     let billItems = [];
+    let editingIndex = -1;
 
     const saveCatalog = () => localStorage.setItem('msp_catalog', JSON.stringify(catalog));
     const saveShop = () => localStorage.setItem('msp_shop', JSON.stringify(shopInfo));
@@ -321,7 +298,7 @@
         const box = document.createElement('div'); box.className = 'veg-chip-wrap';
         const addBtn = document.createElement('button'); addBtn.className = 'veg-chip-btn';
         addBtn.textContent = `${item.ta} • ₹${item.rate}`;
-        addBtn.onclick = () => { addOrMergeBillItem(item, item.unit === 'pcs' ? 2 : 1, item.unit); renderBillItems(); };
+        addBtn.onclick = () => { addOrMergeBillItem(item, item.unit === 'pcs' ? 2 : 1, item.unit, item.rate); renderBillItems(); };
         const editBtn = document.createElement('button'); editBtn.className = 'veg-chip-edit'; editBtn.textContent = '✎';
         editBtn.onclick = () => {
           const next = prompt(`New rate for ${item.ta} (₹):`, item.rate);
@@ -331,15 +308,14 @@
       });
     }
 
-    function addOrMergeBillItem(item, qty, unit) {
-      let q = qty, u = unit;
+    function addOrMergeBillItem(item, qty, unit, rate) {
+      let q = qty, u = unit, r = rate ?? item.rate;
       if (u === 'g' && q >= 1000) { q = Number((q / 1000).toFixed(3)); u = 'kg'; }
-      const existing = billItems.find(b => b.en === item.en && b.unit === u);
+      const existing = billItems.find(b => b.en === item.en && b.unit === u && b.rate === r);
       if (existing) {
         existing.qty = Number((existing.qty + q).toFixed(3));
-        if (existing.unit === 'g' && existing.qty >= 1000) { existing.qty = Number((existing.qty / 1000).toFixed(3)); existing.unit = 'kg'; }
       } else {
-        billItems.push({ en: item.en, ta: item.ta, qty: q, unit: u, rate: item.rate });
+        billItems.push({ en: item.en, ta: item.ta, qty: q, unit: u, rate: r });
       }
     }
 
@@ -350,8 +326,12 @@
         const amt = calcLineAmount(it.qty, it.unit, it.rate); total += amt;
         const card = document.createElement('div'); card.className = 'item-card';
         card.innerHTML = `
-          <div class="item-left"><div class="item-num">${idx + 1}</div><div><div class="item-name">${it.ta}</div><div class="item-qty">${it.qty}${it.unit} (₹${it.rate})</div></div></div>
-          <div class="item-right"><div class="item-amt">₹${Math.round(amt)}</div><button class="item-action-btn remove" onclick="removeBillItem(${idx})">🗑️</button></div>
+          <div class="item-left"><div class="item-num">${idx + 1}</div><div><div class="item-name">${it.ta}</div><div class="item-qty">${it.qty}${it.unit} × ₹${it.rate}</div></div></div>
+          <div class="item-right">
+            <div class="item-amt">₹${Math.round(amt)}</div>
+            <button class="item-action-btn" onclick="openAddItemSheet(${idx})" title="Edit">✎</button>
+            <button class="item-action-btn remove" onclick="removeBillItem(${idx})" title="Delete">🗑️</button>
+          </div>
         `;
         list.appendChild(card);
       });
@@ -361,7 +341,26 @@
 
     function removeBillItem(idx) { billItems.splice(idx, 1); renderBillItems(); }
     function closeModal(id) { document.getElementById(id).classList.remove('active'); }
-    function openAddItemSheet() { document.getElementById('addItemBackdrop').classList.add('active'); }
+
+    function openAddItemSheet(idx = -1) {
+      editingIndex = idx;
+      if (idx >= 0) {
+        const it = billItems[idx];
+        document.getElementById('addItemTitle').textContent = 'Edit Item';
+        document.getElementById('mName').value = it.ta;
+        document.getElementById('mQty').value = it.qty;
+        document.getElementById('mUnit').value = it.unit;
+        document.getElementById('mRate').value = it.rate;
+      } else {
+        document.getElementById('addItemTitle').textContent = 'Add Item';
+        document.getElementById('mName').value = '';
+        document.getElementById('mQty').value = 1;
+        document.getElementById('mUnit').value = 'kg';
+        document.getElementById('mRate').value = '';
+      }
+      calcManualAmount();
+      document.getElementById('addItemBackdrop').classList.add('active');
+    }
 
     function autoFillManualRate() {
       const q = document.getElementById('mName').value.trim().toLowerCase();
@@ -377,8 +376,13 @@
       const qty = parseFloat(document.getElementById('mQty').value) || 1, unit = document.getElementById('mUnit').value, rate = parseFloat(document.getElementById('mRate').value) || 0;
       if (!rawName) return;
       const found = catalog.find(c => c.aliases.some(a => a.toLowerCase() === rawName.toLowerCase()) || c.en.toLowerCase() === rawName.toLowerCase() || c.ta === rawName);
-      const itemObj = found ? { en: found.en, ta: found.ta, qty, unit, rate: rate || found.rate } : { en: rawName, ta: rawName, qty, unit, rate };
-      addOrMergeBillItem(itemObj, qty, unit); renderBillItems(); closeModal('addItemBackdrop');
+      const base = found || { en: rawName, ta: rawName, rate };
+      if (editingIndex >= 0) {
+        billItems[editingIndex] = { en: base.en, ta: base.ta, qty, unit, rate: rate || base.rate };
+      } else {
+        addOrMergeBillItem(base, qty, unit, rate || base.rate);
+      }
+      renderBillItems(); closeModal('addItemBackdrop');
     }
 
     function openNewRateModal() { document.getElementById('newRateBackdrop').classList.add('active'); }
@@ -389,71 +393,113 @@
       saveCatalog(); renderQuickChips(); closeModal('newRateBackdrop');
     }
 
-    // --- CONTINUOUS ACCURATE VOICE PARSING ---
+    // --- NON-REPEATING VOICE RECOGNITION ---
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognizer = null;
-    let accumulatedTranscript = '';
+    let finalTranscript = '';
+    let isRecording = false;
 
-    if (SpeechRecognition) {
+    function startVoiceBilling() {
+      if (!SpeechRecognition) { alert('Speech Recognition ஆதரிக்கப்படவில்லை.'); return; }
+      finalTranscript = '';
+      isRecording = true;
+      document.getElementById('liveTranscriptDisplay').textContent = 'Listening...';
+      document.getElementById('voiceOverlay').classList.add('active');
+
       recognizer = new SpeechRecognition();
-      recognizer.continuous = true;
+      recognizer.continuous = false;
       recognizer.interimResults = true;
       recognizer.lang = 'ta-IN';
 
       recognizer.onresult = (e) => {
-        let currentInterim = '';
+        let interim = '';
         for (let i = e.resultIndex; i < e.results.length; i++) {
-          if (e.results[i].isFinal) accumulatedTranscript += ' ' + e.results[i][0].transcript;
-          else currentInterim += ' ' + e.results[i][0].transcript;
+          const text = e.results[i][0].transcript.trim();
+          if (e.results[i].isFinal) {
+            if (!finalTranscript.endsWith(text)) finalTranscript = (finalTranscript + ' ' + text).trim();
+          } else {
+            interim = text;
+          }
         }
-        document.getElementById('liveTranscriptDisplay').textContent = (accumulatedTranscript + ' ' + currentInterim).trim() || 'Listening...';
+        document.getElementById('liveTranscriptDisplay').textContent = (finalTranscript + ' ' + interim).trim() || 'Listening...';
       };
+
+      recognizer.onend = () => {
+        if (isRecording) stopVoiceBillingAndGenerate();
+      };
+
+      try { recognizer.start(); } catch (_) {}
     }
 
-    function startContinuousVoiceBilling() {
-      if (!recognizer) { alert('Speech recognition not supported on this browser.'); return; }
-      accumulatedTranscript = '';
-      document.getElementById('liveTranscriptDisplay').textContent = 'Listening...';
-      document.getElementById('voiceOverlay').classList.add('active');
-      try { recognizer.start(); } catch (err) { recognizer.restart(); }
-    }
-
-    function stopVoiceBillingSession() {
-      if (recognizer) { try { recognizer.stop(); } catch (_) {} }
+    function stopVoiceBillingAndGenerate() {
+      isRecording = false;
+      if (recognizer) {
+        try { recognizer.stop(); } catch (_) {}
+        recognizer = null;
+      }
       document.getElementById('voiceOverlay').classList.remove('active');
-      if (accumulatedTranscript.trim()) {
-        parseAndGenerateBill(accumulatedTranscript);
+      const spoken = (finalTranscript || document.getElementById('liveTranscriptDisplay').textContent).trim();
+      if (spoken && spoken !== 'Listening...') {
+        parseOrderByOrder(spoken);
+        renderBillItems();
+        openReceiptPage();
       }
     }
 
-    function parseAndGenerateBill(rawText) {
+    // --- ORDER-BY-ORDER PARSER: Veg -> Qty (கால்/அரை/முக்கால்) -> Rate ---
+    function parseOrderByOrder(rawText) {
       let t = rawText.toLowerCase();
-      const numberMap = [
-        [/அரை/g, '0.5 kg '],[/கால்/g, '0.25 kg '],[/முக்கால்/g, '0.75 kg '],[/ஒன்றரை/g, '1.5 kg '],[/ரெண்டரை/g, '2.5 kg '],
-        [/\b(ஒன்று|ஒன்னு|one)\b/g, '1'],[/\b(ரெண்டு|இரண்டு|two)\b/g, '2'],[/\b(மூன்று|மூணு|three)\b/g, '3'],[/\b(நான்கு|நாலு|four)\b/g, '4'],
-        [/கிலோ|கிலோஸ்/g, ' kg '],[/கிராம்|கிராம்ஸ்/g, ' g '],[/எண்ணம்|பீஸ்/g, ' pcs ']
-      ];
-      numberMap.forEach(([rx, rep]) => { t = t.replace(rx, rep); });
+      t = t
+        .replace(/ஒன்றரை/g, ' 1.5 kg ')
+        .replace(/ரெண்டரை/g, ' 2.5 kg ')
+        .replace(/முக்கால்/g, ' 0.75 kg ')
+        .replace(/அரை/g, ' 0.5 kg ')
+        .replace(/கால்/g, ' 0.25 kg ')
+        .replace(/\b(ஒன்று|ஒன்னு|one)\b/g, ' 1 ')
+        .replace(/\b(ரெண்டு|இரண்டு|two)\b/g, ' 2 ')
+        .replace(/\b(மூன்று|மூணு|three)\b/g, ' 3 ')
+        .replace(/\b(நான்கு|நாலு|four)\b/g, ' 4 ')
+        .replace(/\b(ஐந்து|அஞ்சு|five)\b/g, ' 5 ')
+        .replace(/கிலோ|கிலோஸ்/g, ' kg ')
+        .replace(/கிராம்|கிராம்ஸ்/g, ' g ')
+        .replace(/எண்ணம்|பீஸ்/g, ' pcs ');
 
-      const chunks = t.split(/,|and|மற்றும்|\n|;/i).map(s => s.trim()).filter(Boolean);
-      chunks.forEach(chunk => {
-        catalog.forEach(item => {
-          const names = [...item.aliases, item.en, item.ta];
-          names.forEach(name => {
-            if (chunk.includes(name.toLowerCase())) {
-              const numMatch = chunk.match(/(\d+(\.\d+)?)/);
-              let qty = numMatch ? parseFloat(numMatch[1]) : (item.unit === 'pcs' ? 2 : 1);
-              let unit = chunk.includes('g') ? 'g' : (chunk.includes('pcs') ? 'pcs' : 'kg');
-              addOrMergeBillItem(item, qty, unit);
-            }
-          });
+      const vegMatches = [];
+      catalog.forEach(item => {
+        const names = [...item.aliases, item.en.toLowerCase(), item.ta.toLowerCase()];
+        names.forEach(name => {
+          let pos = t.indexOf(name);
+          while (pos !== -1) {
+            vegMatches.push({ index: pos, length: name.length, item });
+            pos = t.indexOf(name, pos + name.length);
+          }
         });
       });
-      renderBillItems();
-      openReceiptPage();
+
+      vegMatches.sort((a, b) => a.index - b.index);
+      const deduped = vegMatches.filter((m, i) => i === 0 || m.index >= vegMatches[i - 1].index + vegMatches[i - 1].length);
+
+      deduped.forEach((m, i) => {
+        const start = m.index + m.length;
+        const end = i + 1 < deduped.length ? deduped[i + 1].index : t.length;
+        const seg = t.slice(start, end);
+
+        let qty = m.item.unit === 'pcs' ? 2 : 1;
+        let unit = m.item.unit;
+        let rate = m.item.rate;
+
+        const qtyMatch = seg.match(/(\d+(?:\.\d+)?)\s*(kg|g|pcs)?/);
+        if (qtyMatch) {
+          qty = parseFloat(qtyMatch[1]);
+          if (qtyMatch[2]) unit = qtyMatch[2];
+          const afterQty = seg.slice(qtyMatch.index + qtyMatch[0].length);
+          const rateMatch = afterQty.match(/(?:ரேட்|rate|ரூபாய்|₹)?\s*(\d+(?:\.\d+)?)/);
+          if (rateMatch) rate = parseFloat(rateMatch[1]);
+        }
+        addOrMergeBillItem(m.item, qty, unit, rate);
+      });
     }
 
-    // --- BILLS, SHOP & BLUETOOTH PRINTING ---
     function startNewUnlimitedBill() {
       billCounter++; localStorage.setItem('msp_bill_seq', String(billCounter));
       billItems = []; updateHeaderMeta(); renderBillItems(); closeSubpage('receiptPage');
@@ -480,7 +526,7 @@
     }
 
     function openOptionsSheet() { document.getElementById('optionsBackdrop').classList.add('active'); }
-    function deleteCurrentBill() { billItems = []; renderBillItems(); closeModal('optionsBackdrop'); }
+    function deleteCurrentBill() { billItems = []; renderBillItems(); }
     function promptCustomer() { const n = prompt('Customer Name:'); if (n) document.getElementById('customerLabel').textContent = n; }
 
     function openShopDetails() {
@@ -504,7 +550,7 @@
       billItems.forEach((it, idx) => {
         const amt = Math.round(calcLineAmount(it.qty, it.unit, it.rate)); total += amt;
         const div = document.createElement('div'); div.style.marginBottom = '6px';
-        div.innerHTML = `<div class="r-row"><span>${idx + 1}. ${it.ta} (${it.qty}${it.unit})</span><span>₹${amt}</span></div>`;
+        div.innerHTML = `<div class="r-row"><span>${idx + 1}. ${it.ta} (${it.qty}${it.unit} × ₹${it.rate})</span><span>₹${amt}</span></div>`;
         container.appendChild(div);
       });
       document.getElementById('rGrandTotal').textContent = `₹ ${total}`;
@@ -519,44 +565,36 @@
       document.getElementById('qrBackdrop').classList.add('active');
     }
 
-    // --- BLUETOOTH THERMAL PRINTER CONNECTION ---
     let bluetoothDevice = null;
     async function connectAndPrintBluetooth() {
+      if (!navigator.bluetooth) { window.print(); return; }
       const encoder = new TextEncoder();
       let total = 0; billItems.forEach(it => total += Math.round(calcLineAmount(it.qty, it.unit, it.rate)));
-
       try {
         if (!bluetoothDevice) {
-          bluetoothDevice = await navigator.bluetooth.requestDevice({ filters: [{ services: ['000018f0-0000-1000-8000-00805f9b34fb'] }] }); // Generic Printer Service
+          bluetoothDevice = await navigator.bluetooth.requestDevice({ filters: [{ services: ['000018f0-0000-1000-8000-00805f9b34fb'] }] });
         }
         const server = await bluetoothDevice.gatt.connect();
         const service = await server.getPrimaryService('000018f0-0000-1000-8000-00805f9b34fb');
-        const characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb'); // Write Characteristic
+        const characteristic = await service.getCharacteristic('00002af1-0000-1000-8000-00805f9b34fb');
 
         const printLine = async (text, size = 0) => {
-          let cmd = new Uint8Array([27, 33, size]); // ESC ! n
-          await characteristic.writeValue(cmd);
+          await characteristic.writeValue(new Uint8Array([27, 33, size]));
           await characteristic.writeValue(encoder.encode(text + '\n'));
         };
 
-        await printLine(shopInfo.name, 32); // Double Height/Width
-        await printLine(shopInfo.address, 0);
+        await printLine(shopInfo.name, 32);
         await printLine('Phone: ' + shopInfo.phone, 0);
         await printLine('--------------------------------', 0);
-        await printLine(`Bill: #${String(billCounter).padStart(3, '0')}   Date: ${new Date().toLocaleDateString()}`, 0);
-        await printLine('--------------------------------', 0);
-
-        for(const it of billItems) {
-          let amt = Math.round(calcLineAmount(it.qty, it.unit, it.rate));
-          await printLine(`${it.ta}  ${it.qty}${it.unit}  Rs.${amt}`, 0);
+        for (const it of billItems) {
+          const amt = Math.round(calcLineAmount(it.qty, it.unit, it.rate));
+          await printLine(`${it.en} ${it.qty}${it.unit} x${it.rate} = Rs.${amt}`, 0);
         }
-
         await printLine('--------------------------------', 0);
-        await printLine(`TOTAL PAYABLE: Rs.${total}`, 16);
-        await printLine('--------------------------------\nThank You! Visit Again\n\n', 0);
-
-      } catch (err) {
-        alert('Bluetooth Print Error or Cancelled. Ensure printer is on & paired.');
+        await printLine(`TOTAL: Rs.${total}`, 16);
+        await printLine('\nThank You! Visit Again\n\n', 0);
+      } catch (_) {
+        window.print();
       }
     }
 
