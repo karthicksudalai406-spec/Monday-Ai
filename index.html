@@ -206,9 +206,9 @@
       <div class="bill-title">Generate Bill</div>
       <button class="add-btn" style="background:var(--success); color:#fff; border-color:var(--success);" onclick="printReceipt()">🖨️ Print</button>
     </div>
-    <div style="display:flex; gap:10px; justify-content:center; margin:12px 16px 0;">
-      <button class="add-btn" onclick="shareBill()">📤 Share Bill</button>
-      <button class="add-btn" style="background:var(--primary); color:#fff;" onclick="downloadBill()">⬇️ Download Bill</button>
+    <div style="display:flex; gap:10px; justify-content:center; margin-top:12px;">
+      <button class="add-btn" onclick="downloadBill()">⬇️ Download</button>
+      <button class="add-btn" onclick="shareBill()">Share Bill</button>
     </div>
     <div class="receipt-paper" id="printableArea">
       <div class="r-center">
@@ -354,4 +354,6 @@
     }
 
     function openCatalogForm(idx) {
-      openItemModa
+      openItemModal(-1);
+      catalogIdx = idx;
+      const c = catalog[idx
